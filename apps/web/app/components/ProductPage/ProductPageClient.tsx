@@ -9,7 +9,7 @@ import SizeGuide from "../SizeGuide/SizeGuide";
 import BuildYourKit from "../BuildYourKit/BuildYourKit";
 import CustomerReviews from "../CustomerReviews/CustomerReviews";
 import RelatedProducts from "../RelatedProducts/RelatedProducts";
-import ProductFAQ from "../ProductFAQ/ProductFAQ";
+import Faq from "../Faq/Faq";
 import { useCart } from "../../lib/cartStore";
 import { DEFAULT_SIZE_GUIDE } from "../../lib/pdp/defaults";
 import type { PdpProduct } from "../../lib/pdp/types";
@@ -199,8 +199,9 @@ export default function ProductPageClient({
         {product.buildYourKit.length > 0 && <BuildYourKit items={product.buildYourKit} />}
         <CustomerReviews summary={product.reviewSummary} reviews={product.reviews} />
         {product.relatedProducts.length > 0 && <RelatedProducts products={product.relatedProducts} />}
-        {product.faqs.length > 0 && <ProductFAQ faqs={product.faqs} darkOnMobile />}
       </div>
+      {/* Outside the max-width container: the FAQ section runs full width with its own padding. */}
+      <Faq faqs={product.faqs} />
     </main>
   );
 }

@@ -209,7 +209,7 @@ export default function ContactUsPage() {
       </main>
 
       <section aria-labelledby="collaborate-title" className="px-2.5">
-        <div className="relative isolate mx-auto flex min-h-[22rem] max-w-[98.75rem] flex-col items-center justify-center gap-6 overflow-hidden rounded-[10px] px-4 py-16 text-center sm:min-h-108 sm:gap-9.5">
+        <div className="relative isolate mx-auto flex min-h-[22rem] max-w-[98.75rem] flex-col items-center justify-center overflow-hidden rounded-[10px] px-4 py-16 text-center sm:min-h-108 sm:py-20 gap-[clamp(1.5rem,4.5vw,4.3rem)]">
           <Image
             src="/contact/collaboration-bg.png"
             alt=""
@@ -221,21 +221,21 @@ export default function ContactUsPage() {
           <div aria-hidden className="absolute inset-0 -z-10 bg-black/20" />
           <div aria-hidden className="absolute inset-0 -z-10 bg-[rgb(16_11_6/0.2)]" />
 
-          <div className="flex flex-col items-center gap-1 uppercase">
+          <div className="flex flex-col items-center gap-[clamp(0.75rem,1.5vw,1.5rem)] uppercase">
             <h2
               id="collaborate-title"
-              className="m-0 font-heading text-[clamp(1.5rem,3.5vw,3rem)] leading-[1.575] font-extrabold text-paper"
+              className="m-0 max-w-[min(73.4vw,1128px)] font-heading text-[clamp(2.25rem,6.94vw,6.667rem)] leading-[0.88] font-normal tracking-[-0.02em] text-white"
             >
               Creator &amp; Athlete Collaboration
             </h2>
-            <p className="m-0 font-heading text-[clamp(0.875rem,1.4vw,1.25rem)] leading-snug font-bold tracking-[0.05em] text-white">
+            <p className="m-0 font-heading text-[clamp(1rem,1.7vw,1.625rem)] leading-normal font-normal tracking-[-0.02em] text-white">
               Love martial arts? Want to be a part of Gokaido?
             </p>
           </div>
 
           <a
             href={COLLABORATE_HREF}
-            className="inline-flex h-14 w-full max-w-[24rem] items-center justify-center rounded-[10px] border-[1.6px] border-[#c10e12] bg-[#c10e12] font-heading text-xl font-semibold tracking-[-0.02em] text-white uppercase transition-colors hover:bg-[#a00b0f] sm:h-18 sm:text-[26px]"
+            className="rounded-[10px] border-[1.6px] border-[#c10e12] bg-[#c10e12] px-[clamp(1.25rem,2vw,1.9rem)] py-[clamp(0.75rem,1.07vw,1rem)] font-heading text-[clamp(1rem,1.7vw,1.625rem)] leading-normal tracking-[-0.02em] whitespace-nowrap text-white uppercase transition-colors hover:bg-transparent focus-visible:bg-transparent"
           >
             Let&rsquo;s Collaborate
           </a>

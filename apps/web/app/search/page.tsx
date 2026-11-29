@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import Bestsellers from "../components/Bestsellers/Bestsellers";
 import Pagination from "../components/Pagination/Pagination";
-import ProductFAQ from "../components/ProductFAQ/ProductFAQ";
+import Faq from "../components/Faq/Faq";
 import { getStoreFaqs } from "../lib/homepage";
 import type { ApiSearchMeta } from "../lib/pdp/apiTypes";
 import { searchProducts, type SearchResults } from "../lib/search/searchProducts";
@@ -78,12 +78,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       <Suspense key={`${query}|${page}|${interpret}`} fallback={<SearchingSkeleton query={query} />}>
         <SearchResultsSection query={query} page={page} interpret={interpret} />
       </Suspense>
-      {/* Same full-width FAQ wrapper as the Best Sellers page. */}
-      <div className="px-6 lg:px-10">
-        <Suspense fallback={null}>
-          <StoreFaqs />
-        </Suspense>
-      </div>
+      <Suspense fallback={null}>
+        <StoreFaqs />
+      </Suspense>
     </main>
   );
 }
@@ -112,7 +109,7 @@ function SearchingSkeleton({ query }: { query: string }) {
 }
 
 async function StoreFaqs() {
-  return <ProductFAQ faqs={await getStoreFaqs()} />;
+  return <Faq faqs={await getStoreFaqs()} />;
 }
 
 async function SearchResultsSection({

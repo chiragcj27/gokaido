@@ -43,7 +43,7 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
   const latest = isFirstPage ? posts.slice(4) : posts;
 
   return (
-    <main className="pb-16 pt-6 lg:pt-10">
+    <main className="pb-16">
       <h1 className="sr-only">Gokaido Blog</h1>
 
       {featured && (

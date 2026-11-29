@@ -2,39 +2,18 @@
 
 import { useState } from "react";
 
-export type AccordionTheme = "dark" | "light" | "darkMobile";
-
 export interface AccordionItemProps {
   title: string;
   children: React.ReactNode;
   defaultOpen?: boolean;
   uppercaseTitle?: boolean;
-  /**
-   * "dark" (default) matches the page's dark sections; "light" is for light-background sections like FAQ;
-   * "darkMobile" is dark below `lg` and light from `lg` up (the FAQ section is dark only in the mobile design).
-   */
-  theme?: AccordionTheme;
 }
 
-const THEME_CLASSES: Record<AccordionTheme, { row: string; title: string; icon: string; body: string }> = {
-  dark: {
-    row: "border-white/10 max-lg:border-white/30",
-    title: "text-paper",
-    icon: "border-white/20 text-paper",
-    body: "text-paper/60",
-  },
-  light: {
-    row: "border-ink/10",
-    title: "text-ink",
-    icon: "border-ink/20 text-ink",
-    body: "text-ink/60",
-  },
-  darkMobile: {
-    row: "border-white/70 max-lg:border-b-2 lg:border-ink/10",
-    title: "text-paper lg:text-ink",
-    icon: "border-paper text-paper max-lg:h-8 max-lg:w-8 max-lg:text-xl lg:border-ink/20 lg:text-ink",
-    body: "text-paper/60 lg:text-ink/60",
-  },
+const classes = {
+  row: "border-white/10 max-lg:border-white/30",
+  title: "text-paper",
+  icon: "border-white/20 text-paper",
+  body: "text-paper/60",
 };
 
 export default function AccordionItem({
@@ -42,10 +21,8 @@ export default function AccordionItem({
   children,
   defaultOpen = false,
   uppercaseTitle = false,
-  theme = "dark",
 }: AccordionItemProps) {
   const [open, setOpen] = useState(defaultOpen);
-  const classes = THEME_CLASSES[theme];
 
   return (
     <div className={`border-b ${classes.row}`}>

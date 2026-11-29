@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Bestsellers from "../components/Bestsellers/Bestsellers";
 import Pagination from "../components/Pagination/Pagination";
-import ProductFAQ from "../components/ProductFAQ/ProductFAQ";
+import Faq from "../components/Faq/Faq";
 import { getBestsellers } from "../lib/catalog";
 import { getStoreFaqs } from "../lib/homepage";
 
@@ -38,11 +38,7 @@ export default async function BestSellersPage({ searchParams }: BestSellersPageP
         products={results.products}
         footer={<Pagination page={page} totalPages={results.totalPages} hrefFor={pageHref} />}
       />
-      {/* ProductFAQ bleeds out with negative margins sized for the product page's
-          padding — this wrapper supplies that padding so it lands full-width. */}
-      <div className="px-6 lg:px-10">
-        <ProductFAQ faqs={faqs} />
-      </div>
+      <Faq faqs={faqs} />
     </main>
   );
 }
