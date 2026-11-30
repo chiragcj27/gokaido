@@ -55,7 +55,6 @@ These are wired to the real source; the dummy only shows when the API is unreach
 | `public/about/founder-note-front.jpg` (`about-us/FounderNote.tsx`) | Card front cropped from a design screenshot, with "TAP TO OPEN" baked in | Full-res export from the design team |
 | `become-a-distributor/FranchiseSignup.tsx` — form intro/thanks copy; `components/EnquiryForm/EnquiryForm.tsx` — `SOURCES` | "Sign up today" intro copy and the "How did you hear about us?" options are ours | Copy/options from client (keep options in sync with `FRANCHISE_ENQUIRY_SOURCES` in the database package) |
 | `contact-us/page.tsx` — enquiry form intro/thanks copy | Written by us; the rest of the page copy is from the design | Copy from client |
-| `contact-us/page.tsx` — `COLLABORATE_HREF` | "Let's Collaborate" opens a mailto to gikaido@gmail.com; the design doesn't say where it goes | Client to confirm (form, WhatsApp, email) |
 
 ## Our Franchise
 

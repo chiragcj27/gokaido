@@ -15,8 +15,8 @@ const PHONES = [
 ];
 const ADDRESS = "136-B, Deccean Chembers Bldg, J.S.S. Road, Near Majestic Shopping Centre, Mumbai - 400 004, India";
 const DIRECTIONS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}`;
-// Placeholder target (tracked in DUMMY_DATA.md) until the client says where collaboration requests should go.
-const COLLABORATE_HREF = `mailto:${EMAILS[0]}?subject=${encodeURIComponent("Creator & Athlete Collaboration")}`;
+// Creator & athlete collaboration requests go to the client's Google Form.
+const COLLABORATE_HREF = "https://forms.gle/YVNGuK4ygDyTip7Q9";
 
 /** Icon files are the design's own exports; width/height are each SVG's native size. */
 interface Icon {
@@ -235,6 +235,8 @@ export default function ContactUsPage() {
 
           <a
             href={COLLABORATE_HREF}
+            target="_blank"
+            rel="noopener noreferrer"
             className="rounded-[10px] border-[1.6px] border-[#c10e12] bg-[#c10e12] px-[clamp(1.25rem,2vw,1.9rem)] py-[clamp(0.75rem,1.07vw,1rem)] font-heading text-[clamp(1rem,1.7vw,1.625rem)] leading-normal tracking-[-0.02em] whitespace-nowrap text-white uppercase transition-colors hover:bg-transparent focus-visible:bg-transparent"
           >
             Let&rsquo;s Collaborate

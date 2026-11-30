@@ -15,6 +15,12 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: lanHosts,
   outputFileTracingRoot: path.join(__dirname, "../.."),
   images: {
+    // On Vercel, every resized variant counts against the plan's Image
+    // Optimization quota; once it's used up, uncached images return 402. So
+    // Vercel builds serve the original files. Self-hosted builds (EC2, the
+    // real production target) still optimize, since that's free on our own
+    // server. `VERCEL` is set automatically at build time on Vercel.
+    unoptimized: !!process.env.VERCEL,
     // Next 16 requires every quality value actually used by an <Image> to be
     // declared here — 75 is next/image's own default (used wherever no
     // `quality` prop is passed, e.g. Hero's background), 70 is Footer.tsx's
