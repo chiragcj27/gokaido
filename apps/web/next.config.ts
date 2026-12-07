@@ -11,7 +11,17 @@ const lanHosts = Object.values(os.networkInterfaces())
   .filter((i): i is os.NetworkInterfaceInfo => !!i && i.family === "IPv4" && !i.internal)
   .map((i) => i.address);
 
+// Public storefront URL for canonicals, JSON-LD and the legal pages. Set
+// NEXT_PUBLIC_SITE_URL to the real domain at launch; until then Vercel builds
+// use the project's production address rather than falling back to localhost.
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_SITE_URL: siteUrl },
   allowedDevOrigins: lanHosts,
   outputFileTracingRoot: path.join(__dirname, "../.."),
   images: {

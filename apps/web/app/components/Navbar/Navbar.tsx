@@ -256,7 +256,11 @@ export default function Navbar({ categories, trendingSearches, bestsellers }: Na
               </button>
               {categoryOpen && (
                 // Placeholder list until the category mega-menu Figma frame lands.
-                <div className={styles.categoryMenu} role="menu">
+                <div
+                  className={styles.categoryMenu}
+                  style={{ "--category-rows": Math.ceil(categories.length / 2) } as CSSProperties}
+                  role="menu"
+                >
                   {categories.map((category) => (
                     <Link
                       key={category.key}

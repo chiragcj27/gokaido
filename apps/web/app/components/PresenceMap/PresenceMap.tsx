@@ -1,15 +1,13 @@
 import Image from "next/image";
 
-// Native pixel size of the two PNGs in /presence-map — map-pins.png is the same
-// canvas with the India store pins added, crossfaded over map-default.png on hover,
-// so one viewBox lines up with both.
-// Coordinates below were fitted against map-default.png; re-measure if it changes.
+// Native pixel size of the map art (map-pins.webp, with the India store pins).
+// Coordinates below were fitted against it; re-measure if it changes.
 const VIEWBOX_W = 3072;
 const VIEWBOX_H = 2048;
 
 const MUMBAI = { x: 1345, y: 1095 };
 
-// Quadratic-bezier fits of the dashed lines baked into map-default.png, used
+// Quadratic-bezier fits of the dashed lines baked into the map art, used
 // only as invisible motion paths for the travelling glow dots.
 const ROUTES = [
   { id: "dubai", path: "M1345,1095 Q976,1087 703,690", delay: 0 },
@@ -24,32 +22,15 @@ export default function PresenceMap() {
       <div className="mx-auto w-full max-w-[1400px] px-4">
         <div className="relative w-full" style={{ aspectRatio: `${VIEWBOX_W} / ${VIEWBOX_H}` }}>
           <Image
-            src="/presence-map/map-default.webp"
+            src="/presence-map/map-pins.webp"
             alt="Gokaido's presence: 50+ years, 4 countries (India, Dubai, Sri Lanka and Mauritius), 20+ stores and 10,000+ dojos served"
             fill
             sizes="(min-width: 1400px) 1400px, 100vw"
             className="object-contain"
           />
 
-          {/* Touch/phone screens have no hover, so the pins layer below is simply always shown there. */}
-          {/* Rectangular approximation of the India landmass, not a traced outline. Must precede the pins layer (peer). */}
-          <div
-            aria-hidden="true"
-            className="peer absolute z-20"
-            style={{ left: "35%", top: "1%", width: "52%", height: "82%" }}
-          />
-
-          <Image
-            src="/presence-map/map-pins.webp"
-            alt=""
-            aria-hidden="true"
-            fill
-            sizes="(min-width: 1400px) 1400px, 100vw"
-            className="pointer-events-none z-10 object-contain opacity-0 transition-opacity duration-500 ease-out peer-hover:opacity-100 max-md:opacity-100 [@media(hover:none)]:opacity-100"
-          />
-
           <svg
-            className="pointer-events-none absolute inset-0 z-30 h-full w-full"
+            className="pointer-events-none absolute inset-0 h-full w-full"
             viewBox={`0 0 ${VIEWBOX_W} ${VIEWBOX_H}`}
             preserveAspectRatio="xMidYMid meet"
             aria-hidden="true"
