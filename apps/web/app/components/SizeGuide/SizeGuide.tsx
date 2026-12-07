@@ -69,10 +69,10 @@ export default function SizeGuide({
             // The gold embroidered logo; the PNG has transparent padding around the letters,
             // so the negative margin keeps the label bar the same height as the text label.
             <Image
-              src="/navbar/logo.png"
+              src="/navbar/logo.webp"
               alt="Gokaido"
-              width={2368}
-              height={803}
+              width={768}
+              height={261}
               sizes="160px"
               className="-my-2 h-12 w-auto max-lg:-my-1.5 max-lg:h-10"
             />

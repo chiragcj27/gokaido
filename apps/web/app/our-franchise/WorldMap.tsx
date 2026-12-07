@@ -93,7 +93,7 @@ export default function WorldMap() {
 
       <div className="@container relative aspect-1536/1024 overflow-hidden bg-black">
         <Image
-          src="/our-franchise/map.png"
+          src="/our-franchise/map.webp"
           alt="Map of Gokaido stores across India, with stores in Dubai, Mauritius and Sri Lanka"
           fill
           sizes="(min-width: 1536px) 1536px, 100vw"

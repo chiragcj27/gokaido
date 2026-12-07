@@ -7,9 +7,9 @@ import { gsap } from "gsap";
 // Placeholder photos — swap for real brand/story images when the client provides them.
 const IMAGES = [
   "/hero/showcase-1.png",
-  "/about/founders.jpg",
+  "/about/founders.webp",
   "/hero/showcase-2.png",
-  "/stores/store-placeholder.png",
+  "/stores/store-placeholder.webp",
   "/hero/showcase-3.png",
   "/hero/hero-reel-poster.jpg",
 ];

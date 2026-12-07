@@ -92,7 +92,7 @@ export default function ContactUsPage() {
           <h1 className={`${H1} flex flex-wrap items-center gap-x-4 gap-y-2`}>
             <span>Contact</span>
             <Image
-              src="/gokaido-wordmark.png"
+              src="/gokaido-wordmark.webp"
               alt="Gokaido"
               width={2718}
               height={600}
@@ -211,7 +211,7 @@ export default function ContactUsPage() {
       <section aria-labelledby="collaborate-title" className="px-2.5">
         <div className="relative isolate mx-auto flex min-h-[22rem] max-w-[98.75rem] flex-col items-center justify-center overflow-hidden rounded-[10px] px-4 py-16 text-center sm:min-h-108 sm:py-20 gap-[clamp(1.5rem,4.5vw,4.3rem)]">
           <Image
-            src="/contact/collaboration-bg.png"
+            src="/contact/collaboration-bg.webp"
             alt=""
             fill
             sizes="100vw"

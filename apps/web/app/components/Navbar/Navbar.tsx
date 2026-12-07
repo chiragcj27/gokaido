@@ -10,11 +10,11 @@ import { useCart } from "../../lib/cartStore";
 import styles from "./Navbar.module.css";
 
 const navLinks = [
-  { key: "best-sellers", href: "/best-sellers", label: "Best Sellers", src: "/navbar/best-sellers.png", width: 141, height: 41 },
-  { key: "events", href: "/events", label: "Events", src: "/navbar/events.png", width: 95, height: 41 },
-  { key: "our-franchise", href: "/our-franchise", label: "Our Franchise", src: "/navbar/our-franchise.png", width: 167, height: 41 },
-  { key: "about-us", href: "/about-us", label: "About Us", src: "/navbar/about-us.png", width: 119, height: 41 },
-  { key: "contact-us", href: "/contact-us", label: "Contact Us", src: "/navbar/contact-us.png", width: 140, height: 41 },
+  { key: "best-sellers", href: "/best-sellers", label: "Best Sellers", src: "/navbar/best-sellers.webp", width: 141, height: 41 },
+  { key: "events", href: "/events", label: "Events", src: "/navbar/events.webp", width: 95, height: 41 },
+  { key: "our-franchise", href: "/our-franchise", label: "Our Franchise", src: "/navbar/our-franchise.webp", width: 167, height: 41 },
+  { key: "about-us", href: "/about-us", label: "About Us", src: "/navbar/about-us.webp", width: 119, height: 41 },
+  { key: "contact-us", href: "/contact-us", label: "Contact Us", src: "/navbar/contact-us.webp", width: 140, height: 41 },
 ];
 
 export interface NavCategory {
@@ -214,7 +214,7 @@ export default function Navbar({ categories, trendingSearches, bestsellers }: Na
 
         <div className={styles.left}>
           <Link href="/" className={styles.logoLink} aria-label="Gokaido home">
-            <Image src="/navbar/logo.png" alt="Gokaido" width={256} height={87} className={styles.logo} priority />
+            <Image src="/navbar/logo.webp" alt="Gokaido" width={256} height={87} className={styles.logo} priority />
           </Link>
 
           <nav className={styles.navLinks} aria-label="Primary">
@@ -240,14 +240,14 @@ export default function Navbar({ categories, trendingSearches, bestsellers }: Na
                 }}
               >
                 <Image
-                  src="/navbar/category-text.png"
+                  src="/navbar/category-text.webp"
                   alt="Category"
                   width={108}
                   height={41}
                   className={styles.navText}
                 />
                 <Image
-                  src="/navbar/category-chevron.png"
+                  src="/navbar/category-chevron.webp"
                   alt=""
                   width={20}
                   height={46}
@@ -294,10 +294,10 @@ export default function Navbar({ categories, trendingSearches, bestsellers }: Na
             aria-haspopup="dialog"
             onClick={() => setSearchOpen(true)}
           >
-            <Image src="/navbar/icon-search.png" alt="" width={37} height={56} className={styles.iconImg} />
+            <Image src="/navbar/icon-search.webp" alt="" width={37} height={56} className={styles.iconImg} />
           </button>
           <Link href="/account" className={styles.iconButton} aria-label="Account" onClick={goToAccount}>
-            <Image src="/navbar/icon-account.png" alt="" width={37} height={56} className={styles.iconImg} />
+            <Image src="/navbar/icon-account.webp" alt="" width={37} height={56} className={styles.iconImg} />
           </Link>
           <Link
             href="/cart"
@@ -305,7 +305,7 @@ export default function Navbar({ categories, trendingSearches, bestsellers }: Na
             aria-label={itemCount > 0 ? `Cart, ${itemCount} ${itemCount === 1 ? "item" : "items"}` : "Cart"}
           >
             <span ref={cartIconRef} className={styles.cartIcon}>
-              <Image src="/navbar/icon-cart.png" alt="" width={37} height={56} className={styles.iconImg} />
+              <Image src="/navbar/icon-cart.webp" alt="" width={37} height={56} className={styles.iconImg} />
               {itemCount > 0 && (
                 // Keyed by count so every change replays the pop.
                 <span key={itemCount} className={styles.cartBadge} aria-hidden="true">
@@ -327,7 +327,7 @@ export default function Navbar({ categories, trendingSearches, bestsellers }: Na
       >
         <div className={styles.drawerHead}>
           <Link href="/" className={styles.logoLink} aria-label="Gokaido home" onClick={closeMobile}>
-            <Image src="/navbar/logo.png" alt="Gokaido" width={256} height={87} className={styles.drawerLogo} />
+            <Image src="/navbar/logo.webp" alt="Gokaido" width={256} height={87} className={styles.drawerLogo} />
           </Link>
           <button
             type="button"

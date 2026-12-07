@@ -10,7 +10,7 @@ export default function FranchiseSignup() {
       <div className="relative aspect-1580/715 w-full overflow-hidden">
         {/* Full-colour banner; only its top and bottom edges are masked so it melts into the page — the top fade is long and eased so there is no visible line against the black above. */}
         <Image
-          src="/franchise/image 261.png"
+          src="/franchise/image 261.webp"
           alt=""
           fill
           sizes="100vw"

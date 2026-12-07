@@ -40,6 +40,7 @@ function ringOffset(index: number, active: number, n: number) {
 function ReelCard({
   reel,
   offset,
+  load,
   inView,
   hold,
   onSelect,
@@ -48,6 +49,8 @@ function ReelCard({
 }: {
   reel: Reel;
   offset: number;
+  /** Whether the carousel is close enough to the screen to start downloading videos. */
+  load: boolean;
   /** Whether the carousel is on screen — iOS refuses play() on off-screen video and never retries. */
   inView: boolean;
   /** Visitor is hovering / focused on the carousel — keep looping rather than advancing. */
@@ -74,7 +77,7 @@ function ReelCard({
     } else {
       video.pause();
     }
-  }, [active, inView]);
+  }, [active, inView, load]);
 
   // A card that slides out of the centre goes back to silent, so it doesn't
   // come back unmuted the next time round.
@@ -98,8 +101,10 @@ function ReelCard({
       }}
       aria-hidden={!near}
     >
-      {/* Non-adjacent cards don't load their video at all. */}
-      {reel.videoUrl && near && (
+      {/* Non-adjacent cards don't load their video at all, and none do until the
+          carousel is nearly on screen — it's far down the page, and its videos
+          would otherwise compete with the hero for bandwidth. */}
+      {reel.videoUrl && near && load && (
         <video
           ref={videoRef}
           src={reel.videoUrl}
@@ -215,6 +220,7 @@ export default function ReelShowcase({ title = "See it in action", reels }: Reel
   const drag = useRef<{ x: number } | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
+  const [load, setLoad] = useState(false);
   const [hover, setHover] = useState(false);
   const [focused, setFocused] = useState(false);
   // Whether the centre reel's video is actually playing — if so we wait for it
@@ -227,6 +233,22 @@ export default function ReelShowcase({ title = "See it in action", reels }: Reel
     const stage = stageRef.current;
     if (!stage) return;
     const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.25 });
+    io.observe(stage);
+    return () => io.disconnect();
+  }, [n]);
+
+  // Start loading one screen ahead, so the reel is ready by the time it's seen.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setLoad(true);
+        io.disconnect();
+      },
+      { rootMargin: "100% 0px" },
+    );
     io.observe(stage);
     return () => io.disconnect();
   }, [n]);
@@ -288,6 +310,7 @@ export default function ReelShowcase({ title = "See it in action", reels }: Reel
             key={reel.id}
             reel={reel}
             offset={ringOffset(i, active, n)}
+            load={load}
             inView={inView}
             hold={hold || n < 2}
             onSelect={() => setActive(i)}

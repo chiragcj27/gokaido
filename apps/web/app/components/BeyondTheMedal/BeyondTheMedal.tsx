@@ -8,7 +8,7 @@ export interface BeyondTheMedalProps {
 /**
  * Homepage "Beyond the Medal": a call for athletes to send in their story —
  * copy on the left, the medal artwork on the right. The quote and tagline
- * over the photo are baked into /beyond_medal.png (rounded corners too), so
+ * over the photo are baked into /beyond_medal.webp (rounded corners too), so
  * the image is rendered as-is with no overlay of its own.
  */
 export default function BeyondTheMedal({ ctaHref }: BeyondTheMedalProps) {
@@ -40,7 +40,7 @@ export default function BeyondTheMedal({ ctaHref }: BeyondTheMedalProps) {
         </div>
 
         <Image
-          src="/beyond_medal.png"
+          src="/beyond_medal.webp"
           alt="Three medals in front of a karate athlete at sunset — “Behind every achievement lies discipline, sacrifice, and an unbreakable spirit.”"
           width={712}
           height={513}

@@ -13,7 +13,7 @@ export default function DistributorCta() {
       className="relative mt-[clamp(5rem,13vw,12.5rem)] flex min-h-svh snap-start items-center justify-center overflow-hidden px-4 py-12"
     >
       <Image
-        src="/our-franchise/cta-bg.png"
+        src="/our-franchise/cta-bg.webp"
         alt=""
         fill
         // The photo covers a full-viewport section, so on anything narrower than

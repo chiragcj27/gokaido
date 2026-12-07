@@ -5,18 +5,18 @@ export interface AppDownloadProps {
   appStoreUrl: string;
 }
 
-// /app-download-mobile.png is the mobile art: mascot beside the three phones on the
+// /app-download-mobile.webp is the mobile art: mascot beside the three phones on the
 // rock, composed tighter (near-square) so it fills the phone width.
 const MOBILE_ART_W = 856;
 const MOBILE_ART_H = 688;
 
-// /app-download-mascot.png is the desktop art (mascot, phones, belt, rock), trimmed
+// /app-download-mascot.webp is the desktop art (mascot, phones, belt, rock), trimmed
 // to its content on black. The belt runs off its right edge, so it sits flush right
 // and that edge is faded once the capped container stops reaching the viewport edge.
 const DESKTOP_ART_W = 1200;
 const DESKTOP_ART_H = 515;
 
-// /gokaido-wordmark.png is the GOKAIDO wordmark from the footer logo (2718×600).
+// /gokaido-wordmark.webp is the GOKAIDO wordmark from the footer logo (2718×600).
 const WORDMARK_W = 2718;
 const WORDMARK_H = 600;
 
@@ -48,7 +48,7 @@ export default function AppDownload({ playStoreUrl, appStoreUrl }: AppDownloadPr
         <span className="flex items-center gap-[0.25em]">
           THE
           <Image
-            src="/gokaido-wordmark.png"
+            src="/gokaido-wordmark.webp"
             alt="Gokaido"
             width={WORDMARK_W}
             height={WORDMARK_H}
@@ -74,7 +74,7 @@ export default function AppDownload({ playStoreUrl, appStoreUrl }: AppDownloadPr
         style={{ aspectRatio: "100 / 46", containerType: "inline-size" }}
       >
         <Image
-          src="/app-download-mascot.png"
+          src="/app-download-mascot.webp"
           alt="The Gokaido mascot beside the Gokaido app on three phones"
           width={DESKTOP_ART_W}
           height={DESKTOP_ART_H}
@@ -96,7 +96,7 @@ export default function AppDownload({ playStoreUrl, appStoreUrl }: AppDownloadPr
       <div className="pt-10 pb-10 md:hidden">
         <div className="px-6">{copy}</div>
         <Image
-          src="/app-download-mobile.png"
+          src="/app-download-mobile.webp"
           alt="The Gokaido mascot beside the Gokaido app on three phones"
           width={MOBILE_ART_W}
           height={MOBILE_ART_H}

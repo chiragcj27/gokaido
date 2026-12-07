@@ -96,11 +96,12 @@ function HeroBackground({ desktopUrl, mobileUrl }: { desktopUrl?: string; mobile
   const desktop = desktopUrl ? getImageProps({ ...common, src: desktopUrl }).props : null;
   const mobile = mobileUrl ? getImageProps({ ...common, src: mobileUrl }).props : null;
   // The <img> carries the phone art when there is one; the <source> then
-  // swaps in the desktop art from md up.
+  // swaps in the desktop art from md up. Unoptimized builds (Vercel) get no
+  // srcSet from getImageProps, so the <source> falls back to the plain src.
   const { srcSet, ...img } = (mobile ?? desktop)!;
   return (
     <picture>
-      {mobile && desktop && <source media="(min-width: 768px)" srcSet={desktop.srcSet} sizes={desktop.sizes} />}
+      {mobile && desktop && <source media="(min-width: 768px)" srcSet={desktop.srcSet ?? desktop.src} sizes={desktop.sizes} />}
       <img {...img} srcSet={srcSet} className="object-cover" />
     </picture>
   );
@@ -367,7 +368,7 @@ export default function Hero({
         {/* md+: locked to the background art's own aspect (1602×908), not
             viewport height — a 100svh box crops the art on any screen whose
             shape differs from it. Phones: locked to the portrait art's aspect
-            (428×771, /hero/hero-mobile-stage.png) the same way — the mobile
+            (428×771, /hero/hero-mobile-stage.webp) the same way — the mobile
             design stacks the headline over a large slot. An admin-uploaded
             phone image of another shape is cover-cropped to it. The headline
             is vw-sized, so it scales with the box either way. */}

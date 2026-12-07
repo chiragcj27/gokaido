@@ -24,7 +24,7 @@ function telHref(phone: string) {
  * scrolling sideways with a red "next" arrow on its right. The photo also
  * swipes / has arrows to step through stores, and "Call" becomes a button.
  */
-export default function StoreLocator({ stores, fallbackImage = "/stores/store-placeholder.png" }: StoreLocatorProps) {
+export default function StoreLocator({ stores, fallbackImage = "/stores/store-placeholder.webp" }: StoreLocatorProps) {
   const [activeId, setActiveId] = useState(stores[0]?.id);
   const chipRowRef = useRef<HTMLUListElement>(null);
   const drag = useRef<{ x: number } | null>(null);

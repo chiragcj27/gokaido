@@ -17,10 +17,10 @@ const MILESTONES: { year: string; title: string; body: string; belt: string; pho
     year: "1975",
     title: "Humble Beginnings",
     body: "The company, with its roots in the garment industry, was established to offer high-quality karate gi at affordable prices. It began as a small-scale business.",
-    belt: "/about/timeline/belt-1975.png",
+    belt: "/about/timeline/belt-1975.webp",
     photos: [
       {
-        src: "/about/timeline/photo-1975.png",
+        src: "/about/timeline/photo-1975.webp",
         alt: "Gokaido's founders and first shop, 1975",
         w: 315,
         h: 212,
@@ -32,31 +32,31 @@ const MILESTONES: { year: string; title: string; body: string; belt: string; pho
     year: "1990",
     title: "Manufacturing & Expansion",
     body: "The company started equipment manufacturing & steadily increased production & quality. Unique traditional marketing strategies were used to attract customers. Showroom inaugurated by Mumbai Police commissioner Arvind Inamdar & Actor Mukesh Khanna.",
-    belt: "/about/timeline/belt-1990.png",
-    photos: [{ src: "/about/timeline/photo-1990.png", alt: "Gokaido showroom, 1990", w: 367, h: 289, rounded: true }],
+    belt: "/about/timeline/belt-1990.webp",
+    photos: [{ src: "/about/timeline/photo-1990.webp", alt: "Gokaido showroom, 1990", w: 367, h: 289, rounded: true }],
   },
   {
     year: "2003",
     title: "National Expansion",
     body: "Participated in the AIKF National Tournament & expanded its reach nationwide.",
     belt: "/about/timeline/belt-2003.png",
-    photos: [{ src: "/about/timeline/photo-2003.png", alt: "Gokaido at the AIKF National Tournament", w: 332, h: 289, rounded: true }],
+    photos: [{ src: "/about/timeline/photo-2003.webp", alt: "Gokaido at the AIKF National Tournament", w: 332, h: 289, rounded: true }],
   },
   {
     year: "2005",
     title: "Product Innovation",
     body: "Expanded operations by establishing a new outlet and utilized innovative methods to develop new products.",
     belt: "/about/timeline/belt-2005.png",
-    photos: [{ src: "/about/timeline/photo-2005.png", alt: "Gokaido's new outlet and production floor", w: 333, h: 289, rounded: true }],
+    photos: [{ src: "/about/timeline/photo-2005.webp", alt: "Gokaido's new outlet and production floor", w: 333, h: 289, rounded: true }],
   },
   {
     year: "2014",
     title: "Approval & Expansion",
     body: "The company received approval from the Karate Federation of India and launched a franchise model across India, offering a wide range of products.",
-    belt: "/about/timeline/belt-2014.png",
+    belt: "/about/timeline/belt-2014.webp",
     photos: [
       {
-        src: "/about/timeline/photo-2014.png",
+        src: "/about/timeline/photo-2014.webp",
         alt: "Gokaido receiving Karate Federation of India approval",
         w: 327,
         h: 289,
@@ -77,17 +77,17 @@ const MILESTONES: { year: string; title: string; body: string; belt: string; pho
     title: "Flagship Showroom",
     body: "Re-established flagship showroom in Mumbai. Improved product display & walk-in experience.",
     belt: "/about/timeline/belt-2022.png",
-    photos: [{ src: "/about/timeline/photo-2022.png", alt: "Gokaido flagship showroom in Mumbai", w: 327, h: 289, rounded: true }],
+    photos: [{ src: "/about/timeline/photo-2022.webp", alt: "Gokaido flagship showroom in Mumbai", w: 327, h: 289, rounded: true }],
   },
   {
     year: "2025",
     title: "Expansion & Digital Growth",
     body: "Opening of new franchise outlets in Panvel, Kolkata, and Raipur. Initiated Gokaido App. Set up a dedicated backend office.",
-    belt: "/about/timeline/belt-2025.png",
+    belt: "/about/timeline/belt-2025.webp",
     // One collage photo split across two panels.
     photos: [
       {
-        src: "/about/timeline/photo-2025.png",
+        src: "/about/timeline/photo-2025.webp",
         alt: "Gokaido team at a new franchise outlet",
         w: 255,
         h: 289,
@@ -95,7 +95,7 @@ const MILESTONES: { year: string; title: string; body: string; belt: string; pho
         crop: { width: 234.05, height: 122.78, left: -0.13, top: -11.49 },
       },
       {
-        src: "/about/timeline/photo-2025.png",
+        src: "/about/timeline/photo-2025.webp",
         alt: "Gokaido franchise storefront",
         w: 262,
         h: 289,

@@ -97,13 +97,13 @@ export const DUMMY_STORES: Store[] = (
  * Images reuse existing site photography; copy is filler, not client content.
  */
 const DUMMY_BLOG_IMAGES = [
-  "/hero/hero.png",
-  "/our-franchise/store-interior.png",
-  "/about/founders.jpg",
-  "/about/founder-note-front.jpg",
-  "/franchise/boardroom.png",
-  "/franchise/storefront.png",
-  "/franchise/office.png",
+  "/hero/hero.webp",
+  "/our-franchise/store-interior.webp",
+  "/about/founders.webp",
+  "/about/founder-note-front.webp",
+  "/franchise/boardroom.webp",
+  "/franchise/storefront.webp",
+  "/franchise/office.webp",
 ];
 
 const DUMMY_BLOG_TITLES = [
@@ -173,14 +173,14 @@ export const DUMMY_EVENTS: GokaidoEvent[] = [
     hostedBy: "Indian Goju Ryu Karate Do Association",
     // Placeholder photos until the WGKF shoot is uploaded.
     images: [
-      { src: "/about/timeline/photo-2003.png", alt: "Karate athletes on the championship stage" },
+      { src: "/about/timeline/photo-2003.webp", alt: "Karate athletes on the championship stage" },
       { src: "/about/timeline/photo-2017.png", alt: "Championship crowd" },
-      { src: "/about/timeline/photo-2022.png", alt: "Gokaido stall at the championship" },
-      { src: "/about/founders.jpg", alt: "Gokaido team at the championship" },
-      { src: "/about/timeline/photo-2025.png", alt: "Championship felicitation" },
-      { src: "/about/timeline/photo-2005.png", alt: "Gokaido equipment on display" },
-      { src: "/about/timeline/photo-1990.png", alt: "Athletes with Gokaido gear" },
-      { src: "/about/timeline/photo-2014.png", alt: "Award presentation" },
+      { src: "/about/timeline/photo-2022.webp", alt: "Gokaido stall at the championship" },
+      { src: "/about/founders.webp", alt: "Gokaido team at the championship" },
+      { src: "/about/timeline/photo-2025.webp", alt: "Championship felicitation" },
+      { src: "/about/timeline/photo-2005.webp", alt: "Gokaido equipment on display" },
+      { src: "/about/timeline/photo-1990.webp", alt: "Athletes with Gokaido gear" },
+      { src: "/about/timeline/photo-2014.webp", alt: "Award presentation" },
     ],
   },
   {
@@ -194,8 +194,8 @@ export const DUMMY_EVENTS: GokaidoEvent[] = [
     sport: "Karate",
     recognition: "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
     images: [
-      { src: "/about/timeline/photo-2025.png", alt: "Sample event photo" },
-      { src: "/about/timeline/photo-2005.png", alt: "Sample event photo" },
+      { src: "/about/timeline/photo-2025.webp", alt: "Sample event photo" },
+      { src: "/about/timeline/photo-2005.webp", alt: "Sample event photo" },
     ],
   },
   {
@@ -208,7 +208,7 @@ export const DUMMY_EVENTS: GokaidoEvent[] = [
     place: "Address — Global",
     sport: "Taekwondo",
     recognition: "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
-    images: [{ src: "/about/timeline/photo-2014.png", alt: "Sample event photo" }],
+    images: [{ src: "/about/timeline/photo-2014.webp", alt: "Sample event photo" }],
   },
   {
     id: "dummy-event-3",
@@ -221,8 +221,8 @@ export const DUMMY_EVENTS: GokaidoEvent[] = [
     sport: "Boxing",
     recognition: "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
     images: [
-      { src: "/about/timeline/photo-1990.png", alt: "Sample event photo" },
-      { src: "/about/timeline/photo-1975.png", alt: "Sample event photo" },
+      { src: "/about/timeline/photo-1990.webp", alt: "Sample event photo" },
+      { src: "/about/timeline/photo-1975.webp", alt: "Sample event photo" },
     ],
   },
   {
@@ -235,6 +235,6 @@ export const DUMMY_EVENTS: GokaidoEvent[] = [
     place: "Address — India",
     sport: "Karate",
     recognition: "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
-    images: [{ src: "/about/founders.jpg", alt: "Sample event photo" }],
+    images: [{ src: "/about/founders.webp", alt: "Sample event photo" }],
   },
 ];

@@ -24,7 +24,7 @@ export default function PresenceMap() {
       <div className="mx-auto w-full max-w-[1400px] px-4">
         <div className="relative w-full" style={{ aspectRatio: `${VIEWBOX_W} / ${VIEWBOX_H}` }}>
           <Image
-            src="/presence-map/map-default.png"
+            src="/presence-map/map-default.webp"
             alt="Gokaido's presence: 50+ years, 4 countries (India, Dubai, Sri Lanka and Mauritius), 20+ stores and 10,000+ dojos served"
             fill
             sizes="(min-width: 1400px) 1400px, 100vw"
@@ -40,7 +40,7 @@ export default function PresenceMap() {
           />
 
           <Image
-            src="/presence-map/map-pins.png"
+            src="/presence-map/map-pins.webp"
             alt=""
             aria-hidden="true"
             fill

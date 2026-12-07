@@ -35,8 +35,8 @@ export default async function Home() {
         // it'd crossfade into different footage. No vertical cut → phones
         // cover-crop the main reel.
         mobileVideoUrl={settings.heroMobileVideoUrl ?? (settings.heroVideoUrl ? undefined : "/hero/hero-reel-vertical.mp4")}
-        backgroundUrl={settings.heroBackgroundImageUrl ?? "/hero/hero.png"}
-        mobileBackgroundUrl={settings.heroMobileBackgroundImageUrl ?? "/hero/hero-mobile-stage.png"}
+        backgroundUrl={settings.heroBackgroundImageUrl ?? "/hero/hero.webp"}
+        mobileBackgroundUrl={settings.heroMobileBackgroundImageUrl ?? "/hero/hero-mobile-stage.webp"}
         showcaseImages={
           settings.heroShowcaseImages.length > 0
             ? settings.heroShowcaseImages
@@ -48,8 +48,8 @@ export default async function Home() {
         <div className="relative z-[25]">
           <UnifyKits
             categories={categories.map((c) => ({ name: c.name, image: c.image ?? CATEGORY_PLACEHOLDER_IMAGE, href: c.href }))}
-            backgroundUrl="/home/unify_your_kits_bg.png"
-            mobileBackgroundUrl="/home/unify_your_kits_bg_mobile.png"
+            backgroundUrl="/home/unify_your_kits_bg.webp"
+            mobileBackgroundUrl="/home/unify_your_kits_bg_mobile.webp"
           />
         </div>
       </Hero>

@@ -25,7 +25,7 @@ export default function TeamPhoto() {
     >
       <Image
         data-photo
-        src="/about/founders.jpg"
+        src="/about/founders.webp"
         alt="Gokaido's founders in the Gokaido store"
         fill
         priority

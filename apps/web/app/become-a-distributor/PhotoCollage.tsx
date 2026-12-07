@@ -15,9 +15,9 @@ const LINE_LEFT = 2.6;
 // `collage` is the pose traced off the design; `line` is where scrolling settles them —
 // an even row of three, each centred vertically in the box.
 const PHOTOS = [
-  { src: "/franchise/office.png", alt: "Gokaido Sports head office reception", w: 529, h: 549, collage: { left: 2.6, top: 2.8, width: 31.5 } },
-  { src: "/franchise/boardroom.png", alt: "Gokaido head office meeting room", w: 572, h: 572, collage: { left: 31.5, top: 9.3, width: 35.8 } },
-  { src: "/franchise/storefront.png", alt: "Gokaido martial arts store front", w: 525, h: 525, collage: { left: 64, top: 28.7, width: 32.8 } },
+  { src: "/franchise/office.webp", alt: "Gokaido Sports head office reception", w: 529, h: 549, collage: { left: 2.6, top: 2.8, width: 31.5 } },
+  { src: "/franchise/boardroom.webp", alt: "Gokaido head office meeting room", w: 572, h: 572, collage: { left: 31.5, top: 9.3, width: 35.8 } },
+  { src: "/franchise/storefront.webp", alt: "Gokaido martial arts store front", w: 525, h: 525, collage: { left: 64, top: 28.7, width: 32.8 } },
 ].map((p, i) => ({
   ...p,
   line: {

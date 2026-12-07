@@ -8,7 +8,7 @@ const CARD_WIDTH = 469;
 // Enough cards that one copy of the strip is wider than any screen.
 const MIN_CARDS = 7;
 
-const FALLBACK = { src: "/our-franchise/store-interior.png", alt: "Inside a Gokaido store" };
+const FALLBACK = { src: "/our-franchise/store-interior.webp", alt: "Inside a Gokaido store" };
 
 /**
  * Endless strip of store photos that drifts left (pauses on hover, sits still

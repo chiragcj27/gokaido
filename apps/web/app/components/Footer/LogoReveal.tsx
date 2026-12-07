@@ -98,16 +98,15 @@ export default function LogoReveal() {
     <div ref={rootRef} className={styles.logoReveal}>
       <h2 className={styles.srOnly}>Gokaido — Made to change the game</h2>
       <Image
-        src="/footer/logo-tagline.png"
+        src="/footer/logo-tagline.webp"
         alt=""
         width={2718}
         height={857}
         sizes="(max-width: 1100px) 100vw, 1020px"
         className={styles.logoMain}
-        priority
       />
       <Image
-        src="/footer/logo-tagline-hover.png"
+        src="/footer/logo-tagline-hover.webp"
         alt=""
         aria-hidden="true"
         width={2718}

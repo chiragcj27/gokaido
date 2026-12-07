@@ -45,7 +45,7 @@ export default function FounderNote() {
 
   return (
     <section className="relative isolate flex flex-col items-center overflow-hidden px-4 py-14 lg:px-0 lg:pt-[6%] lg:pb-[3%] xl:aspect-1600/760">
-      <Image src="/about/ty_bg.png" alt="" fill sizes="100vw" className="-z-10 object-cover" />
+      <Image src="/about/ty_bg.webp" alt="" fill sizes="100vw" className="-z-10 object-cover" />
 
       <h2 className="m-0 text-center font-sans text-[1.5rem] leading-tight lg:text-[clamp(2.25rem,3vw,3rem)] font-bold text-red uppercase">
         Note from the Founder
@@ -72,7 +72,7 @@ export default function FounderNote() {
           <div className="relative overflow-hidden bg-linear-to-b from-[#191919] to-[#0f0f0f] backface-hidden [grid-area:1/1]">
             <div className="absolute inset-0 max-sm:inset-auto max-sm:top-1/2 max-sm:left-1/2 max-sm:aspect-1632/874 max-sm:w-[200%] max-sm:-translate-x-1/2 max-sm:-translate-y-1/2 max-sm:[mask-image:linear-gradient(transparent,#000_10%,#000_90%,transparent)]">
               <Image
-                src="/about/founder-note-front.jpg"
+                src="/about/founder-note-front.webp"
                 alt=""
                 fill
                 sizes="(min-width: 1024px) 60vw, (min-width: 640px) 576px, 200vw"
