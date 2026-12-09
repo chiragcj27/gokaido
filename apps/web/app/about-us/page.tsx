@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import WordFadeText from "../components/WordFadeText/WordFadeText";
 import AwardsFloat from "./AwardsFloat";
 import FounderNote from "./FounderNote";
 import JourneyTimeline from "./JourneyTimeline";
 import StatsTrail from "./StatsTrail";
 import TeamPhoto from "./TeamPhoto";
+
+export const metadata: Metadata = { title: "About Us" };
 
 const SEGMENTS = [
   {

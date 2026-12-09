@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const collection = await getCollection(category);
   if (!collection) return {};
 
-  const title = `${collection.name} | Gokaido`;
+  const title = collection.name;
   const description = collection.description ?? `Shop Gokaido ${collection.name} gear.`;
   return {
     title,

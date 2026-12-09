@@ -56,6 +56,10 @@ export const DUMMY_TRENDING_SEARCHES = [
   "Belts",
 ];
 
+/** Floating WhatsApp button until Admin → Homepage has a number — the design's placeholder store phone. */
+export const DUMMY_WHATSAPP_NUMBER = "919820222848";
+export const DUMMY_WHATSAPP_MESSAGE = "Hi Gokaido! I have a question about your products.";
+
 /** Category ring / card image when a category has none uploaded. */
 export const CATEGORY_PLACEHOLDER_IMAGE = "/dummy/product-placeholder.png";
 

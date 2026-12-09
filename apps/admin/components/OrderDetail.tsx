@@ -10,26 +10,31 @@ const STATUS_LABELS: Record<OrderStatus, string> = {
   shipped: "Shipped",
   delivered: "Delivered",
   cancelled: "Cancelled",
-  refund_initiated: "Refund initiated",
-  refunded: "Refunded",
 };
+
+// A paid order the team cancels is refunded outside the website; the API
+// marks its payment "refunded" so it reads "Cancelled & Refunded".
+function statusLabel(status: OrderStatus, paymentStatus: string): string {
+  if (status === "cancelled" && (paymentStatus === "refunded" || paymentStatus === "paid")) {
+    return "Cancelled & Refunded";
+  }
+  return STATUS_LABELS[status] ?? status;
+}
 
 // Mirrors the server's ALLOWED_STATUS_TRANSITIONS (apps/api/src/controllers/order.controller.ts)
 // — only used here to populate the dropdown; the server re-validates regardless.
+// Customers can't cancel; the team can, at any stage.
 const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   placed: ["confirmed", "cancelled"],
-  confirmed: ["shipped", "cancelled", "refund_initiated"],
-  shipped: ["delivered", "refund_initiated"],
-  delivered: ["refund_initiated"],
+  confirmed: ["shipped", "cancelled"],
+  shipped: ["delivered", "cancelled"],
+  delivered: ["cancelled"],
   cancelled: [],
-  refund_initiated: ["refunded"],
-  refunded: [],
 };
 
 function statusPillClass(status: OrderStatus): string {
   if (status === "delivered") return "pill-active";
   if (status === "cancelled") return "pill-danger";
-  if (status === "refunded") return "pill-inactive";
   return "pill-warning";
 }
 
@@ -79,6 +84,13 @@ export default function OrderDetail({ order, onBack, onUpdated }: Props) {
 
   async function handleStatusUpdate() {
     if (!nextStatus) return;
+    if (nextStatus === "cancelled") {
+      const paid = order.payment.status === "paid";
+      const message = paid
+        ? `Cancel ${order.orderNumber} as "Cancelled & Refunded"?\n\nThe website does not send the money back: refund ₹${order.total.toLocaleString("en-IN")} to the customer separately. The customer is notified, and this can't be undone.`
+        : `Cancel ${order.orderNumber}? The customer is notified, and this can't be undone.`;
+      if (!window.confirm(message)) return;
+    }
     setError(null);
     setSaving(true);
     try {
@@ -106,7 +118,7 @@ export default function OrderDetail({ order, onBack, onUpdated }: Props) {
           <h1>{order.orderNumber}</h1>
         </div>
         <div className="pill-group">
-          <span className={`pill ${statusPillClass(order.status)}`}>{STATUS_LABELS[order.status]}</span>
+          <span className={`pill ${statusPillClass(order.status)}`}>{statusLabel(order.status, order.payment.status)}</span>
           <span className={`pill ${paymentPillClass(order.payment.status)}`}>{order.payment.status}</span>
         </div>
       </div>
@@ -228,7 +240,7 @@ export default function OrderDetail({ order, onBack, onUpdated }: Props) {
                     <option value="">Select…</option>
                     {allowedNext.map((s) => (
                       <option key={s} value={s}>
-                        {STATUS_LABELS[s]}
+                        {statusLabel(s, order.payment.status)}
                       </option>
                     ))}
                   </select>
@@ -287,7 +299,7 @@ export default function OrderDetail({ order, onBack, onUpdated }: Props) {
             <ul className="timeline">
               {[...order.statusHistory].reverse().map((h, i) => (
                 <li key={i}>
-                  <span className="timeline-status">{STATUS_LABELS[h.status]}</span>
+                  <span className="timeline-status">{STATUS_LABELS[h.status] ?? h.status}</span>
                   <span className="timeline-meta">{new Date(h.timestamp).toLocaleString()}</span>
                   {h.note && <span className="timeline-meta">{h.note}</span>}
                 </li>

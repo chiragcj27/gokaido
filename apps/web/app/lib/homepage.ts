@@ -2,7 +2,7 @@ import { cache } from "react";
 import { apiGet } from "./pdp/api";
 import { DEFAULT_FAQS } from "./pdp/defaults";
 import type { Faq } from "./pdp/types";
-import { DUMMY_TRENDING_SEARCHES } from "./fallbacks";
+import { DUMMY_TRENDING_SEARCHES, DUMMY_WHATSAPP_MESSAGE, DUMMY_WHATSAPP_NUMBER } from "./fallbacks";
 
 export interface HomepageSettings {
   heroVideoUrl: string | null;
@@ -16,6 +16,8 @@ export interface HomepageSettings {
   playStoreUrl: string | null;
   appStoreUrl: string | null;
   beyondTheMedalUrl: string | null;
+  whatsappNumber: string | null;
+  whatsappMessage: string | null;
 }
 
 const FALLBACK: HomepageSettings = {
@@ -30,6 +32,8 @@ const FALLBACK: HomepageSettings = {
   playStoreUrl: null,
   appStoreUrl: null,
   beyondTheMedalUrl: null,
+  whatsappNumber: null,
+  whatsappMessage: null,
 };
 
 // 5 min cache, tagged "homepage" for a future on-demand revalidateTag() call
@@ -59,6 +63,8 @@ export const getHomepageSettings = cache(async (): Promise<HomepageSettings> => 
       playStoreUrl: settings?.playStoreUrl ?? null,
       appStoreUrl: settings?.appStoreUrl ?? null,
       beyondTheMedalUrl: settings?.beyondTheMedalUrl ?? null,
+      whatsappNumber: settings?.whatsappNumber ?? null,
+      whatsappMessage: settings?.whatsappMessage ?? null,
     };
   } catch {
     // API down or nothing saved yet — hero renders with local fallback
@@ -77,4 +83,10 @@ export async function getStoreFaqs(): Promise<Faq[]> {
 export async function getTrendingSearches(): Promise<string[]> {
   const { trendingSearches } = await getHomepageSettings();
   return trendingSearches.length > 0 ? trendingSearches : DUMMY_TRENDING_SEARCHES;
+}
+
+/** Floating WhatsApp button target, falling back to placeholders until admin saves real ones. */
+export async function getWhatsAppContact(): Promise<{ number: string; message: string }> {
+  const { whatsappNumber, whatsappMessage } = await getHomepageSettings();
+  return { number: whatsappNumber || DUMMY_WHATSAPP_NUMBER, message: whatsappMessage || DUMMY_WHATSAPP_MESSAGE };
 }

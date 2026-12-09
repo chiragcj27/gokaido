@@ -30,7 +30,7 @@ export interface OrderAddress {
   pincode: string;
 }
 
-export type OrderStatus = "placed" | "confirmed" | "shipped" | "delivered" | "cancelled" | "refund_initiated" | "refunded";
+export type OrderStatus = "placed" | "confirmed" | "shipped" | "delivered" | "cancelled";
 
 export interface Order {
   _id: string;
@@ -80,11 +80,8 @@ export function orderStatus(order: Pick<Order, "status" | "payment">): { label: 
     case "delivered":
       return { label: "Completed", tone: "completed" };
     case "cancelled":
-      return { label: "Canceled", tone: "cancelled" };
-    case "refund_initiated":
-      return { label: "Refund initiated", tone: "cancelled" };
-    case "refunded":
-      return { label: "Refunded", tone: "cancelled" };
+      // Paid orders the team cancels are refunded outside the website.
+      return { label: order.payment.status === "refunded" ? "Cancelled & Refunded" : "Cancelled", tone: "cancelled" };
     case "shipped":
       return { label: "Shipped", tone: "progress" };
     default:

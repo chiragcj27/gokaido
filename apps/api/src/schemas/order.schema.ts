@@ -41,18 +41,12 @@ export const createOrderSchema = z
     path: ["gifts"],
   });
 
-export const cancelOrderSchema = z.object({
-  reason: z.string().trim().max(300).optional(),
-});
-
 export const orderStatusSchema = z.enum([
   "placed",
   "confirmed",
   "shipped",
   "delivered",
   "cancelled",
-  "refund_initiated",
-  "refunded",
 ]);
 
 // Filters shared by the admin order list and its Excel export.

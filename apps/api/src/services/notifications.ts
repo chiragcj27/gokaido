@@ -7,8 +7,7 @@ export type OrderEvent =
   | "order_confirmed"
   | "order_shipped"
   | "order_delivered"
-  | "order_cancelled"
-  | "order_refunded";
+  | "order_cancelled";
 
 // Template variables per event, in order. WhatsApp templates take them as
 // {{1}}, {{2}}, … in this order; SMS Flow templates as ##var1##, ##var2##, …;
@@ -20,7 +19,6 @@ const EVENT_VARIABLES: Record<OrderEvent, (keyof OrderVars)[]> = {
   order_shipped: ["name", "orderNumber", "courierPartner", "trackingNumber", "orderUrl"],
   order_delivered: ["name", "orderNumber", "orderUrl"],
   order_cancelled: ["name", "orderNumber", "orderUrl"],
-  order_refunded: ["name", "orderNumber", "total", "orderUrl"],
 };
 
 type OrderVars = {

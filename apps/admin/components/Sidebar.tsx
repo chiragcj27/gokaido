@@ -17,7 +17,7 @@ const NAV_GROUPS: { title?: string; items: NavItem[] }[] = [
   {
     title: "Sales",
     items: [
-      { href: "/orders", label: "Orders", badge: (c) => c.toShip + c.refundsPending },
+      { href: "/orders", label: "Orders", badge: (c) => c.toShip },
       { href: "/customers", label: "Customers" },
       { href: "/coupons", label: "Coupons" },
       { href: "/reviews", label: "Reviews", badge: (c) => c.pendingReviews },

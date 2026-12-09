@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const product = await getPdpProduct(slug);
   if (!product) return {};
 
-  const title = product.seo?.title || `${product.name} | Gokaido`;
+  const title = product.seo?.title || product.name;
   const description = product.seo?.description || product.description;
   const image = product.colors[0]?.images[0];
 

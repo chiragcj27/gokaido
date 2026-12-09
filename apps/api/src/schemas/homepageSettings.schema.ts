@@ -28,4 +28,15 @@ export const updateHomepageSettingsSchema = z.object({
   playStoreUrl: z.union([z.string().trim().url(), z.literal("")]).optional(),
   appStoreUrl: z.union([z.string().trim().url(), z.literal("")]).optional(),
   beyondTheMedalUrl: z.union([z.string().trim().url(), z.literal("")]).optional(),
+  // Stored digits-only with country code, the form wa.me links need. Admin can type it any way
+  // ("+91 98202 22848", "098202-22848"); a bare 10-digit number is taken as Indian.
+  whatsappNumber: z
+    .string()
+    .transform((v) => {
+      const digits = v.replace(/\D/g, "").replace(/^0+/, "");
+      return digits.length === 10 ? `91${digits}` : digits;
+    })
+    .refine((v) => v === "" || /^\d{11,15}$/.test(v), "WhatsApp number must include the country code, e.g. +91 98765 43210")
+    .optional(),
+  whatsappMessage: z.string().trim().max(500).optional(),
 });

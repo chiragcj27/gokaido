@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!product) return {};
 
   return {
-    title: `${product.name} (sample) | Gokaido`,
+    title: `${product.name} (sample)`,
     robots: { index: false, follow: false },
     description: product.description,
   };

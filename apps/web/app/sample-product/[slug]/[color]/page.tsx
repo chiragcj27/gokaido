@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!product || !colorOption) return {};
 
   return {
-    title: `${product.name} — ${colorOption.name} (sample) | Gokaido`,
+    title: `${product.name} — ${colorOption.name} (sample)`,
     description: product.description,
     robots: { index: false, follow: false },
   };

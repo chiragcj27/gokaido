@@ -82,7 +82,7 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 ### 7. User Account — `/account` (OTP login/signup for guests, tabbed dashboard once signed in)
 - [x] OTP login (SMS via MSG91) — backend + `LoginSignup` UI. Admin portal uses email+password instead
 - [x] Registration — backend + UI
-- [x] My Orders (track + cancel) — backend + Orders tab (status, cancel for placed/confirmed)
+- [x] My Orders (track) — backend + Orders tab. No customer cancel (client decision, Dec 2026): the team cancels from admin
 - [x] My Addresses — backend + Addresses tab
 - [x] Reward Points dashboard — `GET /api/users/me/rewards` (tier, available/pending/expiring) + `/reward-transactions`; account "Rewards" tab (no Figma frame yet). Expiry runs lazily + hourly in-process sweep
 - [ ] Rewards tab + checkout gift picker — restyle when Figma frames arrive
@@ -127,7 +127,7 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 - [x] Homepage settings — hero video/showcase uploads (`HomepageSettings` singleton)
 - [x] Reels + Stores — full stack, feed the homepage/franchise sections
 - [x] Franchise enquiries — public form at `/our-franchise` (rate-limited) + admin list/status/notes
-- [x] Order management — full stack, guarded status transitions, cancel/refund via ICICI
+- [x] Order management — full stack, guarded status transitions, admin cancel at any stage marked "Cancelled & Refunded" (refund handled outside the website, no ICICI refund call)
 - [x] Asset store — full stack, pre-upload images and paste S3 URLs into the bulk sheet
 - [x] Product bulk upload via Excel — `POST /api/products/bulk` + template download, wired into the Products page
 - [x] Google Shopping feed export — `GET /api/feeds/google-shopping.xml`. `google_product_category` mapping still coarse (`apps/api/src/utils/googleCategory.ts`)

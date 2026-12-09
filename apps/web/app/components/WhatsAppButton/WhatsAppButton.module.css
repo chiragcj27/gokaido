@@ -1,0 +1,57 @@
+/* Bottom-right, z-40: above page content (and the hero's z-30 mute toggle, which sits just to
+   its left), level with the header, under modals (z-50). */
+.button {
+  position: fixed;
+  right: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 9999px;
+  background: #25d366;
+  color: #fff;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(0, 0, 0, 0.25);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    bottom 0.3s ease;
+}
+
+.button:hover {
+  transform: scale(1.08);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.button:focus-visible {
+  outline: 2px solid #f0ad3d;
+  outline-offset: 3px;
+}
+
+@media (max-width: 1023.98px) {
+  .button {
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+
+  /* Product page: ride above the fixed Add to Bag bar (its height is reserved the same way in
+     globals.css) instead of covering its button. */
+  :global(body:has([data-mobile-atb-bar])) .button {
+    bottom: calc(52px + max(0.75rem, env(safe-area-inset-bottom)) + 16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+  .button:hover {
+    transform: none;
+  }
+}

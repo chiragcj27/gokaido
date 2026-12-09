@@ -19,6 +19,8 @@ const EMPTY: HomepageSettings = {
   playStoreUrl: null,
   appStoreUrl: null,
   beyondTheMedalUrl: null,
+  whatsappNumber: null,
+  whatsappMessage: null,
 };
 
 // Older API builds don't return the newer fields — fill them in so the form never reads undefined.
@@ -81,6 +83,8 @@ export default function HomepagePage() {
         playStoreUrl: settings.playStoreUrl?.trim() ?? "",
         appStoreUrl: settings.appStoreUrl?.trim() ?? "",
         beyondTheMedalUrl: settings.beyondTheMedalUrl?.trim() ?? "",
+        whatsappNumber: settings.whatsappNumber?.trim() ?? "",
+        whatsappMessage: settings.whatsappMessage?.trim() ?? "",
       });
       const next = normalize(res.settings);
       setSettings(next);
@@ -258,6 +262,32 @@ export default function HomepagePage() {
             onChange={(e) => set("beyondTheMedalUrl", e.target.value)}
           />
           <p className="form-hint">Any full link — a form, a WhatsApp link (https://wa.me/…) or mailto:.</p>
+        </label>
+
+        <label>
+          WhatsApp number
+          <input
+            type="tel"
+            value={settings.whatsappNumber ?? ""}
+            onChange={(e) => set("whatsappNumber", e.target.value)}
+            placeholder="+91 98765 43210"
+          />
+          <p className="form-hint">
+            For the floating WhatsApp button on every page. Include the country code; a 10-digit number is
+            taken as Indian (+91).
+          </p>
+        </label>
+
+        <label>
+          WhatsApp prefilled message
+          <textarea
+            rows={3}
+            maxLength={500}
+            value={settings.whatsappMessage ?? ""}
+            onChange={(e) => set("whatsappMessage", e.target.value)}
+            placeholder="Hi Gokaido! I have a question about your products."
+          />
+          <p className="form-hint">Typed into the chat for the customer when they tap the button; they can edit it before sending.</p>
         </label>
 
         <button type="button" onClick={handleSave} disabled={saving}>

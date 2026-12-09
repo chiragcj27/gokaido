@@ -16,8 +16,6 @@ const STATUS_OPTIONS: OrderStatus[] = [
   "shipped",
   "delivered",
   "cancelled",
-  "refund_initiated",
-  "refunded",
 ];
 
 const PAYMENT_STATUS_OPTIONS: PaymentStatus[] = ["pending", "paid", "failed", "refunded", "cancelled"];
@@ -29,14 +27,12 @@ const QUICK_VIEWS: { label: string; status: OrderStatus | ""; paymentStatus: Pay
   { label: "To ship", status: "confirmed", paymentStatus: "" },
   { label: "In transit", status: "shipped", paymentStatus: "" },
   { label: "Awaiting payment", status: "placed", paymentStatus: "pending" },
-  { label: "Refunds to complete", status: "refund_initiated", paymentStatus: "" },
   { label: "Failed payments", status: "", paymentStatus: "failed" },
 ];
 
 function statusPillClass(status: OrderStatus): string {
   if (status === "delivered") return "pill-active";
   if (status === "cancelled") return "pill-danger";
-  if (status === "refunded") return "pill-inactive";
   return "pill-warning";
 }
 

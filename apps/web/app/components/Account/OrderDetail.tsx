@@ -196,7 +196,6 @@ export default function OrderDetail({ orderId, onBack }: { orderId: string; onBa
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [rating, setRating] = useState(false);
-  const [busy, setBusy] = useState(false);
 
   const load = useCallback(() => {
     authFetch<{ order: Order }>(`/orders/${orderId}`)
@@ -205,20 +204,6 @@ export default function OrderDetail({ orderId, onBack }: { orderId: string; onBa
   }, [authFetch, orderId]);
 
   useEffect(load, [load]);
-
-  const cancel = async () => {
-    if (!order || !window.confirm(`Cancel order ${order.orderNumber}?`)) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await authFetch(`/orders/${order._id}/cancel`, { method: "POST", body: JSON.stringify({}) });
-      load();
-    } catch (err) {
-      setError(err instanceof ApiRequestError ? err.message : "Couldn't cancel the order.");
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const header = (
     <div className="relative flex h-13 w-full items-center justify-between gap-3 rounded-t bg-[#141414] pr-4.5 pl-6">
@@ -251,7 +236,6 @@ export default function OrderDetail({ orderId, onBack }: { orderId: string; onBa
   const step = reachedStep(order.status);
   const status = orderStatus(order);
   const count = itemCount(order);
-  const cancellable = order.status === "placed" || order.status === "confirmed";
   const lastUpdate = order.statusHistory?.at(-1);
   const email = order.guestEmail ?? user?.email;
 
@@ -279,7 +263,7 @@ export default function OrderDetail({ orderId, onBack }: { orderId: string; onBa
         </div>
 
         <p className="m-0 font-sans text-sm leading-5 text-[#e8e8e8]">
-          {order.trackingNumber ? (
+          {order.trackingNumber && order.status !== "cancelled" ? (
             <>
               Tracking: <span className="font-medium text-paper">{[order.courierPartner, order.trackingNumber].filter(Boolean).join(" · ")}</span>
             </>
@@ -293,11 +277,6 @@ export default function OrderDetail({ orderId, onBack }: { orderId: string; onBa
 
         {step !== null && order.payment.status !== "failed" && <Tracker step={step} />}
 
-        {cancellable && (
-          <button type="button" onClick={cancel} disabled={busy} className={`${outlineButtonClass} self-start`}>
-            {busy ? "Cancelling…" : "Cancel Order"}
-          </button>
-        )}
         <ErrorText>{error}</ErrorText>
       </section>
 

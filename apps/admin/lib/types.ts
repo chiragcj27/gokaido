@@ -21,6 +21,8 @@ export interface HomepageSettings {
   playStoreUrl: string | null;
   appStoreUrl: string | null;
   beyondTheMedalUrl: string | null;
+  whatsappNumber: string | null;
+  whatsappMessage: string | null;
 }
 
 export interface SizeGuideMeasurementPoint {
@@ -154,9 +156,7 @@ export type OrderStatus =
   | "confirmed"
   | "shipped"
   | "delivered"
-  | "cancelled"
-  | "refund_initiated"
-  | "refunded";
+  | "cancelled";
 
 export type PaymentStatus = "pending" | "paid" | "failed" | "refunded" | "cancelled";
 
@@ -318,7 +318,6 @@ export interface Customer {
 /** Things waiting on an admin — drives the sidebar badges. */
 export interface AttentionCounts {
   toShip: number;
-  refundsPending: number;
   pendingReviews: number;
   /** New enquiries from the franchise page. */
   newEnquiries: number;

@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const colorOption = product?.colors.find((c) => c.slug === color);
   if (!product || !colorOption) return {};
 
-  const title = `${product.name} — ${colorOption.name} | Gokaido`;
+  const title = `${product.name} — ${colorOption.name}`;
   const description = product.seo?.description || product.description;
   const image = colorOption.images[0];
 

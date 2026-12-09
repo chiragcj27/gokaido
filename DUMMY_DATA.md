@@ -16,9 +16,10 @@ These are wired to the real source; the dummy only shows when the API is unreach
 | `/search` | `GET /api/products?search=&sort=relevance` | Catalogue is empty or API down (`lib/search/dummySearch.ts`) — a real no-match on a populated catalogue shows "no results" |
 | Search modal trending chips + typewriter placeholder | Admin → Homepage → Trending searches | None saved (`DUMMY_TRENDING_SEARCHES`) |
 | `/our-franchise` store list (`our-franchise/StoreList.tsx`) | `getStores()` → `GET /api/stores` (Admin → Stores: city, address, phone, Google Maps link, "Head office" flag, order) | No active stores, or API down — `DUMMY_STORES` is the design's 15 stores, each with the same placeholder phone `9820222848` and a Maps *search* in place of a real link. |
-| `/our-franchise` photo strip (`our-franchise/StoreGallery.tsx`) | Each active store's photo (Admin → Stores → Store photo) | No store has a photo — repeats the design's one store-interior shot (`public/our-franchise/store-interior.png`) |
+| `/our-franchise` photo strip (`our-franchise/StoreGallery.tsx`) | Each active store's photo (Admin → Stores → Store photo) | No store has a photo — repeats the design's one store-interior shot (`public/our-franchise/store-interior.webp`) |
 | `/events` scroller + `/events/{slug}` detail pages (`lib/events.ts` `loadEvents()`) | `getEvents()` → `GET /api/events` (Admin → Events: name, year, type, about, dates, place, sport, recognition, hosted by, photos, order) | No visible event with a photo, or API down — `DUMMY_EVENTS`: WGKF 2026 with real text but About-Us timeline photos standing in, plus four "Event Name" / lorem placeholders. Dummy slugs 404 once any real event exists |
 | FAQs on every PDP, `/best-sellers`, `/search` | Admin → Homepage → Store FAQs | None saved (`DEFAULT_FAQS` in `lib/pdp/defaults.ts`) |
+| Floating WhatsApp button (`components/WhatsAppButton/`, every page) | Admin → Homepage → WhatsApp number + prefilled message | Not set — `DUMMY_WHATSAPP_NUMBER` (the placeholder store phone `9820222848`) and `DUMMY_WHATSAPP_MESSAGE` |
 | `<BeyondTheMedal>` CTA, `<AppDownload>` store buttons | Admin → Homepage links | Not set — renders `href="#"` |
 | `lib/reels.ts` — `DUMMY_REELS` | Admin → Reels | No reels |
 | Hero `/hero/*` files | Admin → Homepage hero uploads | Not uploaded |
@@ -52,7 +53,7 @@ These are wired to the real source; the dummy only shows when the API is unreach
 | Where | What's fake | Real source |
 |---|---|---|
 | `about-us/StatsTrail.tsx` — `IMAGES` | Placeholder photos | Client's brand/story images |
-| `public/about/founder-note-front.jpg` (`about-us/FounderNote.tsx`) | Card front cropped from a design screenshot, with "TAP TO OPEN" baked in | Full-res export from the design team |
+| `public/about/founder-note-front.webp` (`about-us/FounderNote.tsx`) | Card front cropped from a design screenshot, with "TAP TO OPEN" baked in | Full-res export from the design team |
 | `become-a-distributor/FranchiseSignup.tsx` — form intro/thanks copy; `components/EnquiryForm/EnquiryForm.tsx` — `SOURCES` | "Sign up today" intro copy and the "How did you hear about us?" options are ours | Copy/options from client (keep options in sync with `FRANCHISE_ENQUIRY_SOURCES` in the database package) |
 | `contact-us/page.tsx` — enquiry form intro/thanks copy | Written by us; the rest of the page copy is from the design | Copy from client |
 
@@ -62,6 +63,15 @@ These are wired to the real source; the dummy only shows when the API is unreach
 |---|---|---|
 | `our-franchise/WorldMap.tsx` — `STATS`, `DOTS`/`PINS` | "4 Countries / 50+ Years / 10,000+ Dojos / 20+ Stores" and the pin positions are drawn into the design, not computed from the store list | Confirm the figures with the client; pins would need lat/long per store to be dynamic |
 | Design store list — Baroda | The design gives Baroda the same address as Surat (copied into the fallback as-is; the live DB has the same) | Real Baroda address from client, entered in Admin → Stores |
+
+## Legal pages
+
+| Where | What's fake | Real source |
+|---|---|---|
+| `lib/legal.ts` — `LEGAL_CONTACT` (`/privacy-policy`, `/terms-of-service`, `/cookie-policy`) | Grievance Officer name, grievance email and working hours are `null` and render "To be updated"; support email (`gokaidoorders@gmail.com`) and phone (`+91-9820585200`) are copied from the footer, not confirmed for legal use | Client (blanks marked "[PLEASE MENTION …]" in their lawyer's Privacy Policy / T&C docs) |
+| `lib/legal.ts` — `LEGAL_LAST_UPDATED` | Set to the date we adapted the docs | Client's effective date |
+| `next.config.ts` — `NEXT_PUBLIC_SITE_URL` (website address in the legal pages, canonicals, JSON-LD) | Not set on Vercel, so it uses the project's Vercel address; `localhost:3000` in local dev | Set `NEXT_PUBLIC_SITE_URL` to the client's real domain in the hosting env before launch, then rebuild |
+| `terms-of-service/page.tsx` — section 13 Returns | Lawyer's 7-day return/exchange wording, kept as-is; conflicts with the "no returns" policy noted in CLAUDE.md Reward Points | Client to confirm which applies |
 
 ## Stubbed behaviour (not data, but fake)
 

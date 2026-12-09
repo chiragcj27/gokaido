@@ -29,14 +29,11 @@ const STATUS_ORDER: OrderStatus[] = [
   "shipped",
   "delivered",
   "cancelled",
-  "refund_initiated",
-  "refunded",
 ];
 
 function statusPillClass(status: OrderStatus): string {
   if (status === "delivered") return "pill-active";
   if (status === "cancelled") return "pill-danger";
-  if (status === "refunded") return "pill-inactive";
   return "pill-warning";
 }
 
@@ -71,7 +68,6 @@ export default function DashboardPage() {
   const { attention, revenue } = data;
   const actions = [
     { label: "Orders to ship", count: attention.toShip, href: "/orders?status=confirmed" },
-    { label: "Refunds to complete", count: attention.refundsPending, href: "/orders?status=refund_initiated" },
     {
       label: "Payments stuck > 1h",
       count: attention.stuckPayments,

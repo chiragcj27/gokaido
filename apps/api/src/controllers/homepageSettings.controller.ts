@@ -23,6 +23,8 @@ export async function getHomepageSettings(_req: Request, res: Response): Promise
       playStoreUrl: settings?.playStoreUrl ?? null,
       appStoreUrl: settings?.appStoreUrl ?? null,
       beyondTheMedalUrl: settings?.beyondTheMedalUrl ?? null,
+      whatsappNumber: settings?.whatsappNumber ?? null,
+      whatsappMessage: settings?.whatsappMessage ?? null,
     },
   });
 }

@@ -163,6 +163,9 @@ export interface RefundResult {
   txnAuthID?: string;
 }
 
+// Not called: refunds are handled outside the website (client decision, Dec
+// 2026), and the team only marks orders "Cancelled & Refunded". Kept, tested
+// against the spec, in case gateway refunds are wanted later.
 export async function refundOrVoid(input: RefundInput): Promise<RefundResult> {
   const { merchantId, aggregatorID, secretKey, baseUrl } = icici();
 

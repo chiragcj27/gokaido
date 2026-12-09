@@ -15,7 +15,6 @@ import {
 } from "@gokaido/database";
 import {
   createOrderSchema,
-  cancelOrderSchema,
   adminOrderFilterSchema,
   adminOrderListQuerySchema,
   adminUpdateOrderSchema,
@@ -38,7 +37,6 @@ import {
 import {
   initiateSale,
   checkTransactionStatus,
-  refundOrVoid,
   verifyInboundHash,
   getSecretKey,
 } from "../services/iciciPg.js";
@@ -124,6 +122,26 @@ async function applyGatewayResult(
   const isSuccess = responseCode === "000" || responseCode === "0000";
   const isPending = responseCode === "R1000";
 
+  // The team cancelled it while the customer was still on the payment page.
+  // Its stock and points are already released, so don't revive it: record
+  // the payment as owed back (refunds happen outside the website).
+  if (order.status === "cancelled") {
+    if (isSuccess && order.payment.status !== "refunded") {
+      order.payment.status = "refunded";
+      if (typeof result.txnID === "string") order.payment.txnID = result.txnID;
+      if (typeof result.paymentID === "string") order.payment.paymentID = result.paymentID;
+      order.payment.responseCode = responseCode;
+      order.payment.paidAt = new Date();
+      order.statusHistory.push({
+        status: "cancelled",
+        timestamp: new Date(),
+        note: "Payment received after cancellation — refund it outside the website",
+      });
+      await order.save();
+    }
+    return;
+  }
+
   if (isSuccess) {
     order.payment.status = "paid";
     if (typeof result.txnID === "string") order.payment.txnID = result.txnID;
@@ -160,7 +178,6 @@ const STATUS_EVENTS: Partial<Record<OrderStatus, OrderEvent>> = {
   shipped: "order_shipped",
   delivered: "order_delivered",
   cancelled: "order_cancelled",
-  refunded: "order_refunded",
 };
 
 function notifyStatus(order: mongoose.HydratedDocument<IOrder>): void {
@@ -168,51 +185,35 @@ function notifyStatus(order: mongoose.HydratedDocument<IOrder>): void {
   if (event) notifyOrder(order, event);
 }
 
+// Only the team cancels (customers can't, client policy), at any stage.
 const ALLOWED_STATUS_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   placed: ["confirmed", "cancelled"],
-  confirmed: ["shipped", "cancelled", "refund_initiated"],
-  shipped: ["delivered", "refund_initiated"],
-  delivered: ["refund_initiated"],
+  confirmed: ["shipped", "cancelled"],
+  shipped: ["delivered", "cancelled"],
+  delivered: ["cancelled"],
   cancelled: [],
-  refund_initiated: ["refunded"],
-  refunded: [],
 };
 
-// Refunds (if paid) or releases (if not) an order being cancelled — shared by
-// the customer-facing cancel and the admin status-update-to-cancelled path so
-// the two can't drift on what "cancel" actually does to stock/payment.
-async function refundAndCancel(
-  order: mongoose.HydratedDocument<IOrder>
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  if (order.payment.status === "paid") {
-    if (!order.payment.txnID) {
-      return { ok: false, error: "Order is paid but has no gateway reference — contact support" };
-    }
-    const refundResult = await refundOrVoid({
-      merchantTxnNo: gatewayTxnNo(order.orderNumber, "R"),
-      originalTxnNo: order.payment.txnID,
-      amount: order.total,
-    });
-    if (refundResult.responseCode !== "000" && refundResult.responseCode !== "0000") {
-      return {
-        ok: false,
-        error: refundResult.respDescription ?? "Refund could not be initiated. Please try again shortly.",
-      };
-    }
-    order.payment.status = "refunded";
-    order.status = "refunded";
+// Admin cancel. There is no gateway refund: for a paid order the money goes
+// back outside the website, so payment is only marked "refunded" (shown as
+// "Cancelled & Refunded"). Stock and redeemed points come back only if the
+// order hadn't left the warehouse; points it earned are always reversed.
+async function cancelOrder(order: mongoose.HydratedDocument<IOrder>): Promise<void> {
+  const dispatched = order.status === "shipped" || order.status === "delivered";
+  const { status: paymentStatus } = order.payment;
+
+  // A failed payment already released its stock and points.
+  if (!dispatched && (paymentStatus === "paid" || paymentStatus === "pending")) {
     await restoreStock(order);
     await restoreRedeemedPoints(order);
-    await reverseOrderPoints(order);
-  } else {
-    if (order.payment.status === "pending") {
-      await restoreStock(order);
-      await restoreRedeemedPoints(order);
-    }
-    order.payment.status = "cancelled";
-    order.status = "cancelled";
   }
-  return { ok: true };
+  if (paymentStatus === "paid") {
+    await reverseOrderPoints(order);
+    order.payment.status = "refunded";
+  } else {
+    order.payment.status = "cancelled";
+  }
+  order.status = "cancelled";
 }
 
 export async function createOrder(req: Request, res: Response): Promise<void> {
@@ -577,41 +578,6 @@ export async function retryPayment(req: Request, res: Response): Promise<void> {
   res.json({ order, redirectURI: saleResult.redirectURI, tranCtx: saleResult.tranCtx });
 }
 
-export async function cancelOrder(req: Request, res: Response): Promise<void> {
-  const order = await Order.findOne({ _id: req.params.id, user: req.user!.id });
-  if (!order) {
-    res.status(404).json({ error: "Order not found" });
-    return;
-  }
-
-  const parsed = cancelOrderSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: "Invalid request" });
-    return;
-  }
-
-  if (order.status !== "placed" && order.status !== "confirmed") {
-    res.status(400).json({ error: "This order can no longer be cancelled" });
-    return;
-  }
-
-  const result = await refundAndCancel(order);
-  if (!result.ok) {
-    res.status(502).json({ error: result.error });
-    return;
-  }
-
-  order.statusHistory.push({
-    status: order.status,
-    timestamp: new Date(),
-    note: parsed.data.reason ?? "Cancelled by customer",
-  });
-  await order.save();
-  notifyStatus(order);
-
-  res.json({ order });
-}
-
 function buildAdminOrderFilter({
   status,
   paymentStatus,
@@ -793,15 +759,11 @@ export async function adminUpdateOrder(req: Request, res: Response): Promise<voi
       return;
     }
 
-    if (parsed.data.status === "cancelled" || parsed.data.status === "refund_initiated") {
-      const result = await refundAndCancel(order);
-      if (!result.ok) {
-        res.status(502).json({ error: result.error });
-        return;
-      }
+    if (parsed.data.status === "cancelled") {
+      await cancelOrder(order);
     } else {
       order.status = parsed.data.status;
-      // Shipped = past the point the customer can cancel, so its points can be spent.
+      // Points become spendable once the order ships.
       if (order.status === "shipped" || order.status === "delivered") {
         await releaseOrderPoints(order);
       }

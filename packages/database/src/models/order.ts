@@ -6,10 +6,10 @@ export type OrderStatus =
   | "confirmed"
   | "shipped"
   | "delivered"
-  | "cancelled"
-  | "refund_initiated"
-  | "refunded";
+  | "cancelled";
 
+// "refunded" = a paid order the team cancelled. The money goes back outside the
+// website (no gateway refund), so it only records that it's owed / handled.
 export type PaymentStatus = "pending" | "paid" | "failed" | "refunded" | "cancelled";
 
 export interface IOrderItem {
@@ -173,8 +173,6 @@ const orderSchema = new mongoose.Schema<IOrder>(
         "shipped",
         "delivered",
         "cancelled",
-        "refund_initiated",
-        "refunded",
       ],
       default: "placed",
     },

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import CollectionScroll, {
   type CollectionSubcategory,
@@ -7,6 +8,8 @@ import { getCollection } from "../lib/collections/getCollection";
 
 // Re-checked every 5 min, same as the category pages, so it switches over once real data exists.
 export const revalidate = 300;
+
+export const metadata: Metadata = { title: "Collections" };
 
 // Placeholder collection — only rendered until there's a real category with products, at which
 // point /collections redirects to it (see below).

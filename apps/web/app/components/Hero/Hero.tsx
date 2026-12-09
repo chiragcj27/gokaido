@@ -510,13 +510,14 @@ export default function Hero({
           while the reel is actually on screen (same IntersectionObserver
           that drives play/pause above), and sits on its own layer so it
           stays clickable regardless of which of the two painting surfaces
-          above it (both pointer-events-none) is currently active. */}
+          above it (both pointer-events-none) is currently active. Sits just left
+          of the floating WhatsApp button, vertically centred on it. */}
       <button
         type="button"
         onClick={() => setMuted((m) => !m)}
         aria-label={muted ? "Unmute video" : "Mute video"}
         aria-pressed={!muted}
-        className={`fixed bottom-6 right-6 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-ink/60 text-paper backdrop-blur-sm transition-opacity duration-300 ${
+        className={`fixed bottom-[calc(16px+0.375rem)] right-[calc(16px+4.25rem)] lg:bottom-[calc(24px+0.375rem)] lg:right-[calc(24px+4.25rem)] z-30 flex h-11 w-11 items-center justify-center rounded-full bg-ink/60 text-paper backdrop-blur-sm transition-opacity duration-300 ${
           reelVisible ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >

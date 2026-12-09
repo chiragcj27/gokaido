@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { GiftPick } from "../../lib/rewards";
 
 export interface CheckoutSummaryProps {
@@ -9,6 +10,8 @@ export interface CheckoutSummaryProps {
   ctaLabel: string;
   onContinue: () => void;
   ctaDisabled?: boolean;
+  /** Small print under the button (e.g. the terms line on the final step). */
+  note?: ReactNode;
 }
 
 function formatInr(amount: number) {
@@ -24,6 +27,7 @@ export default function CheckoutSummary({
   ctaLabel,
   onContinue,
   ctaDisabled = false,
+  note,
 }: CheckoutSummaryProps) {
   const total = subtotal + shippingCost;
 
@@ -68,6 +72,7 @@ export default function CheckoutSummary({
       >
         {ctaLabel} <span aria-hidden="true">→</span>
       </button>
+      {note && <p className="-mt-3 mb-0 text-center font-sans text-xs leading-relaxed text-paper/45">{note}</p>}
     </aside>
   );
 }

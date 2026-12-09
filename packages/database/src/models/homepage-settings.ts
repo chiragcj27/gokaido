@@ -29,6 +29,11 @@ export interface IHomepageSettings {
   appStoreUrl?: string;
   // "Beyond the Medal" CTA target — a form page, WhatsApp link or mailto:.
   beyondTheMedalUrl?: string;
+  // Floating "chat on WhatsApp" button (every storefront page): the number in
+  // wa.me form (country code + number, digits only) and the text prefilled
+  // into the chat.
+  whatsappNumber?: string;
+  whatsappMessage?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -54,6 +59,8 @@ const homepageSettingsSchema = new mongoose.Schema<IHomepageSettings>(
     playStoreUrl: { type: String, trim: true },
     appStoreUrl: { type: String, trim: true },
     beyondTheMedalUrl: { type: String, trim: true },
+    whatsappNumber: { type: String, trim: true },
+    whatsappMessage: { type: String, trim: true },
   },
   { timestamps: true }
 );

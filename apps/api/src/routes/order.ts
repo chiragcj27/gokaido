@@ -7,7 +7,6 @@ import {
   getOrder,
   checkPaymentStatus,
   retryPayment,
-  cancelOrder,
 } from "../controllers/order.controller.js";
 import { requireAuth, optionalAuth } from "../middleware/auth.js";
 
@@ -26,6 +25,6 @@ router.get("/", requireAuth, listMyOrders);
 router.get("/:id", requireAuth, getOrder);
 router.get("/:id/check-status", requireAuth, checkPaymentStatus);
 router.post("/:id/retry-payment", requireAuth, retryPayment);
-router.post("/:id/cancel", requireAuth, cancelOrder);
+// No customer cancel: only the team cancels, from admin (client policy).
 
 export default router;

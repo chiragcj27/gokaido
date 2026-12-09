@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import styles from "./Footer.module.css";
 import LogoReveal from "./LogoReveal";
+import { CookieSettingsButton } from "../CookieConsent/CookieConsent";
 
 const aboutUsLinks = [
   { label: "Our Legacy", href: "/our-legacy" },
@@ -148,7 +149,8 @@ export default function Footer() {
         <nav className={styles.legalLinks} aria-label="Legal">
           <Link href="/privacy-policy">Privacy Policy</Link>
           <Link href="/terms-of-service">Terms of Service</Link>
-          <button type="button">Cookie Settings</button>
+          <Link href="/cookie-policy">Cookie Policy</Link>
+          <CookieSettingsButton />
         </nav>
       </div>
     </footer>

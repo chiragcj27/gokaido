@@ -261,6 +261,21 @@ export default function CheckoutPage() {
             ctaLabel={ctaLabel}
             onContinue={handleContinue}
             ctaDisabled={ctaDisabled}
+            note={
+              step === "review" && (
+                <>
+                  By placing this order, you agree to GOKAIDO&apos;s{" "}
+                  <Link href="/terms-of-service" target="_blank" className="underline hover:text-paper">
+                    Terms of Service
+                  </Link>{" "}
+                  and{" "}
+                  <Link href="/privacy-policy" target="_blank" className="underline hover:text-paper">
+                    Privacy Policy
+                  </Link>
+                  .
+                </>
+              )
+            }
           />
         </div>
       </div>

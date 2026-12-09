@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import AccountPageClient from "../components/Account/AccountPageClient";
 
 export const metadata: Metadata = {
-  title: "My Account | Gokaido",
+  title: "My Account",
   robots: { index: false, follow: false },
 };
 

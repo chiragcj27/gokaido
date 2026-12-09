@@ -60,7 +60,7 @@ export class InsufficientPointsError extends Error {
 export class GiftUnavailableError extends Error {}
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const NOT_COUNTED_STATUSES = ["cancelled", "refund_initiated", "refunded"];
+const NOT_COUNTED_STATUSES = ["cancelled"];
 
 function isDuplicateKey(err: unknown): boolean {
   return typeof err === "object" && err !== null && (err as { code?: number }).code === 11000;
