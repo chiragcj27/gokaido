@@ -47,6 +47,14 @@ export const bulkProductRowSchema = z.object({
   isFeatured: yesNo,
   isNewArrival: yesNo,
   isBestseller: yesNo,
+  // Reward gift (product-level, first row): redeemable for points, 1 pt per ₹1 of basePrice.
+  isGift: yesNo,
+  giftMinTier: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.enum(["prime", "elite", "gold"], { message: "giftMinTier must be prime, elite or gold" }))
+    .optional(),
   sku: z.string().trim().min(1),
   color: z.string().trim().min(1),
   size: z.string().trim().min(1),
@@ -87,6 +95,8 @@ export const BULK_TEMPLATE_HEADERS = [
   "isFeatured",
   "isNewArrival",
   "isBestseller",
+  "isGift",
+  "giftMinTier",
   "sku",
   "color",
   "size",
@@ -107,7 +117,9 @@ type TemplateHeader = (typeof BULK_TEMPLATE_HEADERS)[number];
 // filling in once, on the product's first row — `cardImage` is the single
 // photo used on product cards/thumbnails, separate from the
 // `images`/`variantImages` gallery photos. `mrp` is per row (per size) and optional —
-// leave it blank for no strike-through price. Protection
+// leave it blank for no strike-through price. `isGift` (yes/no) makes the
+// product a reward gift, `giftMinTier` (prime/elite/gold, blank = prime =
+// everyone) limits who can redeem it — both product-level. Protection
 // stats: up to 3, a blank heading skips that stat, percent is optional.
 const EXAMPLE_ROWS: Partial<Record<TemplateHeader, string>>[] = [
   {
@@ -135,6 +147,7 @@ const EXAMPLE_ROWS: Partial<Record<TemplateHeader, string>>[] = [
     isFeatured: "true",
     isNewArrival: "false",
     isBestseller: "true",
+    isGift: "false",
     sku: "KCG-RED-M",
     color: "Red",
     size: "M",

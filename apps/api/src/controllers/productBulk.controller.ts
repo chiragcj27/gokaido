@@ -224,6 +224,10 @@ export async function bulkUploadProducts(req: Request, res: Response): Promise<v
       isFeatured: first.isFeatured,
       isNewArrival: first.isNewArrival,
       isBestseller: first.isBestseller,
+      // Leave `gift` out when neither column is filled so the model's default applies.
+      ...((first.isGift !== undefined || first.giftMinTier) && {
+        gift: { enabled: first.isGift ?? false, minTier: first.giftMinTier ?? "prime" },
+      }),
       variants: entries.map((e) => ({
         sku: e.data.sku,
         color: e.data.color,
