@@ -101,6 +101,13 @@ export async function getRewardTransactions(req: Request, res: Response): Promis
   });
 }
 
+/** "Rahul Sharma" → "Rahul S." */
+function maskName(name?: string): string | undefined {
+  const parts = name?.trim().split(/\s+/).filter(Boolean);
+  if (!parts?.length) return undefined;
+  return parts.length === 1 ? parts[0] : `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.`;
+}
+
 // Balance, pending/expiring points, membership tier and the rule card.
 export async function getRewards(req: Request, res: Response): Promise<void> {
   res.json(await getRewardsSummary(req.user!.id));
@@ -125,8 +132,11 @@ export async function getReferralDashboard(req: Request, res: Response): Promise
     bonusPoints: REFERRAL_BONUS_POINTS,
     minOrderValue: REFERRAL_MIN_ORDER_VALUE,
     totalPointsEarned: referrals.reduce((sum, r) => sum + r.referrerPointsAwarded, 0),
+    // Qualified = the friend paid, bonus is a pending batch until their order ships.
+    pendingPoints: referrals.filter((r) => r.status === "qualified").length * REFERRAL_BONUS_POINTS,
     referrals: (referrals as PopulatedReferral[]).map((r) => ({
-      refereeName: r.referee?.name,
+      // First name + last initial only: the referrer doesn't need the friend's full name.
+      refereeName: maskName(r.referee?.name),
       status: r.status,
       pointsAwarded: r.referrerPointsAwarded,
       createdAt: r.createdAt,

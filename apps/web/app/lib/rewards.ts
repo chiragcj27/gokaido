@@ -95,3 +95,39 @@ export function useGiftCatalogue() {
   }, []);
   return gifts;
 }
+
+export interface ReferralDashboard {
+  referralCode?: string;
+  totalReferrals: number;
+  bonusPoints: number;
+  minOrderValue: number;
+  totalPointsEarned: number;
+  pendingPoints: number;
+  referrals: {
+    refereeName?: string;
+    status: "pending" | "qualified" | "completed";
+    pointsAwarded: number;
+    createdAt: string;
+  }[];
+}
+
+export function useReferrals() {
+  const { authFetch, status } = useAuth();
+  const [data, setData] = useState<ReferralDashboard | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    authFetch<ReferralDashboard>("/users/me/referrals")
+      .then(setData)
+      .catch(() => setError("Couldn't load your referrals."));
+  }, [authFetch, status]);
+
+  return { data, error };
+}
+
+/** Sign-up link that pre-fills the referral code (read by LoginSignup's RegisterCard). */
+export const referralLink = (code: string) => {
+  const base = (typeof window !== "undefined" ? window.location.origin : process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
+  return `${base}/account?ref=${encodeURIComponent(code)}`;
+};

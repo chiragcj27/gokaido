@@ -88,7 +88,7 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 - [ ] Rewards tab + checkout gift picker — restyle when Figma frames arrive
 - [ ] Gift columns in product bulk upload (gift is admin-form only for now)
 - [x] Refer & Earn — backend `GET /api/users/me/referrals`
-- [ ] Refer & Earn UI — no referral code/history screen
+- [x] Refer & Earn UI — account "Refer & Earn" tab (code, `/account?ref=` sign-up link, WhatsApp/native share, referred friends with status); no Figma frame yet
 - [x] Edit Profile (mutable fields only) — backend + Profile tab
 - [x] Language settings — backend + Settings tab (also notification channel preferences)
 - [x] Wishlist — backend + Wishlist tab

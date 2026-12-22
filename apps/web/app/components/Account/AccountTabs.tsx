@@ -11,7 +11,15 @@ import { ErrorText, Panel, PanelTitle, formatDate, outlineButtonClass } from "./
 // Overview
 // ---------------------------------------------------------------------------
 
-export function OverviewTab({ onShowOrders, onShowRewards }: { onShowOrders: () => void; onShowRewards: () => void }) {
+export function OverviewTab({
+  onShowOrders,
+  onShowRewards,
+  onShowRefer,
+}: {
+  onShowOrders: () => void;
+  onShowRewards: () => void;
+  onShowRefer: () => void;
+}) {
   const { user } = useAuth();
   const { orders } = useOrders();
   const [copied, setCopied] = useState(false);
@@ -43,17 +51,22 @@ export function OverviewTab({ onShowOrders, onShowRewards }: { onShowOrders: () 
         <Panel className="flex flex-col gap-2">
           <span className="font-sans text-[0.65rem] tracking-[0.06em] text-paper/50 uppercase">Refer &amp; Earn</span>
           <span className="font-heading text-xl font-extrabold tracking-[0.08em] text-paper">{user.referralCode ?? "–"}</span>
-          {user.referralCode && (
-            <button
-              type="button"
-              onClick={() => {
-                navigator.clipboard?.writeText(user.referralCode!).then(() => setCopied(true), () => {});
-              }}
-              className="self-start font-sans text-[0.65rem] text-paper/60 underline hover:text-paper"
-            >
-              {copied ? "Copied!" : "Copy code"}
+          <span className="flex gap-3">
+            {user.referralCode && (
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(user.referralCode!).then(() => setCopied(true), () => {});
+                }}
+                className="font-sans text-[0.65rem] text-paper/60 underline hover:text-paper"
+              >
+                {copied ? "Copied!" : "Copy code"}
+              </button>
+            )}
+            <button type="button" onClick={onShowRefer} className="font-sans text-[0.65rem] text-paper/60 underline hover:text-paper">
+              View referrals
             </button>
-          )}
+          </span>
         </Panel>
       </div>
       {latest && (

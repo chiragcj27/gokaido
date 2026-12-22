@@ -169,7 +169,7 @@ const sections: LegalSection[] = [
             ICICI Bank.
           </li>
           <li>
-            <strong>Referrals:</strong> if someone refers You, We record that You signed up with their referral code.
+            <strong>Referrals:</strong> if someone refers You, We record that You signed up with their referral code. The person who referred You can see Your first name and last initial, when You joined, and whether Your order has earned them points. They never see Your orders, amounts or contact details.
           </li>
           <li>
             <strong>Analytics providers:</strong> if We use analytics tools, aggregated usage statistics from them,

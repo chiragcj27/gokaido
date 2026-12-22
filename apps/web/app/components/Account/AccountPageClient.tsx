@@ -16,6 +16,7 @@ import WishlistTab from "./WishlistTab";
 import AddressesTab from "./AddressesTab";
 import LoginSignup from "./LoginSignup";
 import ProfileTab from "./ProfileTab";
+import ReferTab from "./ReferTab";
 import RewardsTab from "./RewardsTab";
 
 const TABS = [
@@ -25,6 +26,8 @@ const TABS = [
   { id: "addresses", label: "Addresses", heading: "My Addresses" },
   // Not in the Figma sidebar yet — reward points/tier dashboard (Phase 1 requirement).
   { id: "rewards", label: "Rewards", heading: "My Rewards" },
+  // Not in the Figma sidebar yet — referral code, share link and referred friends.
+  { id: "refer", label: "Refer & Earn", heading: "Refer & Earn" },
   { id: "profile", label: "Profile", heading: "My Profile" },
   // Not in the Figma sidebar, but language + notification preferences are a Phase 1 requirement.
   { id: "settings", label: "Settings", heading: "Settings" },
@@ -90,8 +93,9 @@ function MyAccount() {
         </nav>
 
         <div className="min-w-0">
-          {tab === "overview" && <OverviewTab onShowOrders={() => go("orders")} onShowRewards={() => go("rewards")} />}
+          {tab === "overview" && <OverviewTab onShowOrders={() => go("orders")} onShowRewards={() => go("rewards")} onShowRefer={() => go("refer")} />}
           {tab === "rewards" && <RewardsTab />}
+          {tab === "refer" && <ReferTab />}
           {tab === "orders" &&
             (orderId ? <OrderDetail orderId={orderId} onBack={() => openOrder(null)} /> : <OrdersTab onOpenOrder={openOrder} />)}
           {tab === "wishlist" && <WishlistTab />}

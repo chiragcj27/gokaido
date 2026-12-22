@@ -5,6 +5,7 @@
 // OTP-only (see CLAUDE.md) — layout and styling follow the design.
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ApiRequestError, apiRequest, useAuth, type AuthUser } from "../../lib/auth/authStore";
 import { ErrorText, Field, inputClass, primaryButtonClass } from "./ui";
@@ -165,7 +166,11 @@ function RegisterCard({ verified }: { verified: { mobile: string; tempToken: str
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
-  const [referralCode, setReferralCode] = useState("");
+  // A shared sign-up link (/account?ref=CODE, from the Refer & Earn tab) pre-fills the code.
+  const refParam = useSearchParams().get("ref");
+  const [referralCode, setReferralCode] = useState(() =>
+    (refParam ?? "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20),
+  );
   const [mobile, setMobile] = useState("");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -265,7 +270,7 @@ function RegisterCard({ verified }: { verified: { mobile: string; tempToken: str
           <input id="reg-email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
         </Field>
         <Field label="Referral Code (optional)" htmlFor="reg-ref">
-          <input id="reg-ref" placeholder="e.g. GOK123" value={referralCode} onChange={(e) => setReferralCode(e.target.value.toUpperCase())} className={inputClass} />
+          <input id="reg-ref" placeholder="e.g. GK7X2M9Q" value={referralCode} onChange={(e) => setReferralCode(e.target.value.toUpperCase())} className={inputClass} />
         </Field>
       </div>
 
