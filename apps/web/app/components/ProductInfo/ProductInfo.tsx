@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import AccordionItem from "../Accordion/AccordionItem";
 import SizeGuideModal from "../SizeGuideModal/SizeGuideModal";
 import type { ProductAccordionEntry, ProductColorOption, SizeGuide } from "../../lib/dummyProduct";
+import { SIZE_VARIANTS, groupSizes, sizeLabel, splitSize, type SizeVariantSuffix } from "./sizeVariants";
 
 export interface ProductInfoProps {
   name: string;
@@ -90,7 +91,27 @@ export default function ProductInfo({
     }
   }, []);
 
+  const groupedSizes = useMemo(() => groupSizes(sizes), [sizes]);
+  const activeSplit = splitSize(activeSize ?? "");
+
   const handleSizeSelect = (size: string) => {
+    onSizeChange(size);
+    setSizePickerOpen(false);
+  };
+
+  // Two-step picker: a new base size keeps the current variant when that combination exists,
+  // otherwise falls back to the first variant the base has. The panel stays open so the
+  // shopper can go on to step 2; picking a variant closes it.
+  const handleBaseSelect = (base: string) => {
+    const variants = groupedSizes?.lookup.get(base);
+    if (!variants) return;
+    const size = variants.get(activeSplit.suffix) ?? variants.values().next().value;
+    if (size) onSizeChange(size);
+  };
+
+  const handleVariantSelect = (suffix: SizeVariantSuffix) => {
+    const size = groupedSizes?.lookup.get(activeSplit.base)?.get(suffix);
+    if (!size) return;
     onSizeChange(size);
     setSizePickerOpen(false);
   };
@@ -340,7 +361,9 @@ export default function ProductInfo({
             aria-expanded={sizePickerOpen}
             className="flex h-13 w-full cursor-pointer items-center justify-between rounded-lg border border-white/20 bg-transparent px-4 font-sans text-sm text-paper transition-colors duration-200 hover:border-white/40 max-lg:h-11.5 max-lg:rounded-md max-lg:border-white/30 max-lg:text-base"
           >
-            {activeSize ? activeSize : "Choose Size"}
+            <span className={groupedSizes ? "uppercase" : undefined}>
+              {activeSize ? sizeLabel(activeSize, groupedSizes) : "Choose Size"}
+            </span>
             <svg
               viewBox="0 0 24 24"
               width="16"
@@ -360,21 +383,75 @@ export default function ProductInfo({
             {/* p-1 leaves room for the selected chip's ring (2px + 2px offset), which the
                 overflow-hidden needed for the collapse animation would otherwise clip;
                 -mx-1 above keeps the chips aligned with the field. */}
-            <div className="flex min-h-0 flex-wrap gap-2.5 overflow-hidden p-1">
-              {sizes.map((size) => (
-                <button
-                  key={size}
-                  type="button"
-                  aria-pressed={size === activeSize}
-                  onClick={() => handleSizeSelect(size)}
-                  className={`h-11 min-w-11 cursor-pointer rounded-lg bg-paper px-3 font-heading text-sm font-semibold text-ink transition-shadow duration-200 ${
-                    size === activeSize ? "ring-2 ring-red ring-offset-2 ring-offset-ink" : ""
-                  }`}
-                >
-                  {size}
-                </button>
-              ))}
-            </div>
+            {groupedSizes ? (
+              <div className="min-h-0 overflow-hidden p-1">
+                <div className="flex flex-col gap-4 rounded-lg border border-white/10 bg-black p-5 max-lg:p-4">
+                  <span className="font-heading text-[11px] font-bold tracking-[0.06em] text-paper/60 uppercase">
+                    1. Choose base size
+                  </span>
+                  <div role="group" aria-label="Base size" className="grid grid-cols-5 gap-3 max-lg:gap-2">
+                    {groupedSizes.bases.map((base) => {
+                      const selected = base === activeSplit.base;
+                      return (
+                        <button
+                          key={base}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => handleBaseSelect(base)}
+                          className={`h-11 cursor-pointer rounded-md border bg-[#1a1a1a] font-heading text-sm font-semibold text-paper transition-colors duration-200 hover:border-white/40 ${
+                            selected ? "border-red" : "border-white/10"
+                          }`}
+                        >
+                          {base}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <span className="mt-1 font-heading text-[11px] font-bold tracking-[0.06em] text-paper/60 uppercase">
+                    2. Choose variant
+                  </span>
+                  <div role="group" aria-label="Variant" className="grid grid-cols-3 gap-3 max-lg:gap-2">
+                    {SIZE_VARIANTS.map(({ suffix, label }) => {
+                      const available = groupedSizes.lookup.get(activeSplit.base)?.has(suffix) ?? false;
+                      const selected = available && suffix === activeSplit.suffix;
+                      return (
+                        <button
+                          key={label}
+                          type="button"
+                          aria-pressed={selected}
+                          disabled={!available}
+                          onClick={() => handleVariantSelect(suffix)}
+                          className={`h-12 cursor-pointer rounded-md border font-heading text-sm font-semibold uppercase transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-30 max-lg:h-11 ${
+                            selected
+                              ? "border-red bg-red text-paper"
+                              : "border-white/10 bg-[#1a1a1a] text-paper enabled:hover:border-white/40"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="flex min-h-0 flex-wrap gap-2.5 overflow-hidden p-1">
+                {sizes.map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    aria-pressed={size === activeSize}
+                    onClick={() => handleSizeSelect(size)}
+                    className={`h-11 min-w-11 cursor-pointer rounded-lg bg-paper px-3 font-heading text-sm font-semibold text-ink transition-shadow duration-200 ${
+                      size === activeSize ? "ring-2 ring-red ring-offset-2 ring-offset-ink" : ""
+                    }`}
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

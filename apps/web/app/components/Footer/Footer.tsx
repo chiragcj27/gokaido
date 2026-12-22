@@ -30,7 +30,7 @@ export default function Footer() {
     <footer className={styles.footer}>
       <div className={styles.bgPhoto}>
         <Image
-          src="/footer/bg-mats.webp"
+          src="/footer/bg-arena.webp"
           alt=""
           fill
           sizes="100vw"
@@ -38,8 +38,6 @@ export default function Footer() {
         />
       </div>
       <div className={styles.tint} />
-      <div className={styles.fadeTop} />
-      <div className={styles.fadeBottom} />
 
       <div className={styles.content}>
         <div className={styles.hero}>

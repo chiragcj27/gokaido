@@ -1,4 +1,4 @@
-import { Geist, Montserrat, Roboto } from "next/font/google";
+import { Geist, Montserrat, Roboto, Satisfy } from "next/font/google";
 
 export const montserrat = Montserrat({
   subsets: ["latin"],
@@ -19,5 +19,13 @@ export const geist = Geist({
   subsets: ["latin"],
   weight: ["400"],
   variable: "--font-geist",
+  display: "swap",
+});
+
+/** Handwritten script for the founder's thank-you letter on /about-us (designer's pick). */
+export const satisfy = Satisfy({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-satisfy",
   display: "swap",
 });

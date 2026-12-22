@@ -2,14 +2,21 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { satisfy } from "../fonts";
 
 const LETTER = {
   title: "A Heartfelt Thank You",
+  /** Paragraphs (a blank line between) of lines (a line break between), as the designer set them. */
   body: [
-    "When I look at Gokaido today, I feel proud of how far we have come. What started as a small dream in 1975 has become a family legacy that I am honoured to carry forward.",
-    "Over the years, your trust, support, and love have given us the strength to keep growing.",
-    "Every coach who trusted us, every athlete who wore our uniform, and every person who stood by us has become a part of our story.",
-    "From my family to yours, thank you for being a part of the Gokaido journey. We have come a long way, but there is still so much more to achieve.",
+    [
+      "When I look at Gokaido today, I feel proud of how far we have come. What started as a small dream in 1975 has become a family legacy that I am honoured to carry forward.",
+      "Over the years, your trust, support, and love have given us the strength to keep growing.",
+      "Every coach who trusted us, every athlete who wore our uniform, and every person who stood by us has become a part of our story.",
+    ],
+    [
+      "From my family to yours, thank you for being a part of the Gokaido journey.",
+      "We have come a long way, but there is still so much more to achieve.",
+    ],
   ],
   signOff: ["With heartfelt gratitude,", "The Gokaido Family"],
 };
@@ -17,19 +24,25 @@ const LETTER = {
 function Letter() {
   return (
     <>
-      <p className="m-0">{LETTER.title}</p>
-      <div className="my-[1.9em]">
-        {LETTER.body.map((p) => (
-          <p key={p} className="m-0">
-            {p}
-          </p>
-        ))}
-      </div>
-      {LETTER.signOff.map((line) => (
-        <p key={line} className="m-0">
-          {line}
+      <p className="m-0 text-[1.45em] leading-[1.4]">{LETTER.title}</p>
+      {LETTER.body.map((lines) => (
+        <p key={lines[0]} className="m-0 mt-[1.15em]">
+          {lines.map((line, i) => (
+            <span key={line}>
+              {i > 0 && <br />}
+              {line}
+            </span>
+          ))}
         </p>
       ))}
+      <p className="m-0 mt-[1.15em]">
+        {LETTER.signOff.map((line, i) => (
+          <span key={line}>
+            {i > 0 && <br />}
+            {line}
+          </span>
+        ))}
+      </p>
     </>
   );
 }
@@ -82,14 +95,15 @@ export default function FounderNote() {
           </div>
           <div
             aria-hidden
-            className="relative flex rotate-y-180 flex-col justify-center px-[8%] py-[10%] text-center font-sans text-[clamp(14px,1.75cqw,24px)] leading-[1.75] font-medium text-paper backface-hidden [grid-area:1/1] sm:px-[14%] sm:py-[4%]"
+            className={`${satisfy.className} relative flex rotate-y-180 flex-col justify-center px-[8%] py-[10%] text-left text-[clamp(14px,1.6cqw,22px)] leading-[1.75] text-paper backface-hidden [grid-area:1/1] sm:py-[4%] sm:pr-[36%] sm:pl-[4.5%]`}
           >
             <Image
-              src="/about/founder-note-letter-bg.jpg"
+              src="/about/founder-note-letter-bg.webp"
               alt=""
               fill
               sizes="(min-width: 1024px) 60vw, 576px"
-              className="-z-10 object-cover"
+              // The embossed G sits on the right; keep it in view when phones crop the card.
+              className="-z-10 object-cover object-right"
             />
             <Letter />
           </div>

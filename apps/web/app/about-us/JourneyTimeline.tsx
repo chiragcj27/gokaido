@@ -10,8 +10,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 type Crop = { width: number; height: number; left: number; top: number };
 type Photo = { src: string; alt: string; w: number; h: number; rounded?: boolean; crop?: Crop };
 
-// Each milestone's belt segment is a narrow strip centred in a transparent image (159×282 art,
-// drawn 207px wide to thicken the strip); stacked row on row they read as one belt going white → black.
+// Each milestone's belt segment is an image cropped tight to the strip itself (the exported art had
+// the strip off-centre by varying amounts in a transparent margin), drawn at one fixed width so the
+// rows stack into one straight belt going white → black.
 const MILESTONES: { year: string; title: string; body: string; belt: string; photos: Photo[] }[] = [
   {
     year: "1975",
@@ -187,11 +188,10 @@ export default function JourneyTimeline() {
                 data-belt
                 className="relative row-span-2 self-stretch lg:col-start-2 lg:row-span-1 lg:row-start-1 lg:h-[282px] lg:self-center"
               >
-                {/* Stretched to a fixed box rather than cover-scaled, so the strip stays the same
-                    thickness on every row (mobile rows are taller than the 282px art). The image is
-                    wider than this column, but only its transparent margin falls outside. */}
-                <div className="absolute inset-y-0 left-1/2 w-[207px] -translate-x-1/2">
-                  <Image src={m.belt} alt="" fill sizes="207px" className="object-fill" />
+                {/* Stretched to a fixed box rather than cover-scaled, so the strip is the same
+                    thickness and position on every row (mobile rows are taller than the 282px art). */}
+                <div className="absolute inset-y-0 left-1/2 w-5 -translate-x-1/2">
+                  <Image src={m.belt} alt="" fill sizes="20px" className="object-fill" />
                 </div>
               </div>
 

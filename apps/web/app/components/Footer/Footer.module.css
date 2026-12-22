@@ -15,6 +15,7 @@
 
 .bgPhoto img {
   object-fit: cover;
+  object-position: center top;
 }
 
 .tint {
@@ -24,55 +25,60 @@
   background: rgba(0, 0, 0, 0.34);
 }
 
-.fadeTop,
-.fadeBottom {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.fadeTop {
-  top: 0;
-  height: 18%;
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.85) 0%,
-    rgba(0, 0, 0, 0.5) 30%,
-    rgba(0, 0, 0, 0.15) 60%,
-    transparent 100%
-  );
-}
-
-.fadeBottom {
-  bottom: 0;
-  height: 26%;
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.78) 0%,
-    rgba(0, 0, 0, 0.5) 35%,
-    rgba(0, 0, 0, 0.22) 65%,
-    transparent 100%
-  );
-}
-
 .content {
+  --content-pad-top: 56px;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 64px;
-  padding: 56px 40px 0;
+  padding: var(--content-pad-top) 40px 0;
 }
 
 .hero {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
   width: 100%;
   max-width: 1020px;
+}
+
+/*
+ * Figma: a solid #111 band behind the logo/tagline from the top of the footer to just below
+ * the hero, then a dark-to-clear fade (588px at the 1600 frame) over the arena photo.
+ * Both are full-bleed pseudo-elements of the hero so the band always ends under the logo,
+ * whatever height the logo scales to. The fade's tail runs past short footers and is
+ * clipped by the footer's overflow: hidden.
+ */
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero::before {
+  top: calc(-1 * var(--content-pad-top));
+  bottom: -24px;
+  background: #111;
+}
+
+.hero::after {
+  top: calc(100% + 24px);
+  height: 1200px;
+  background: linear-gradient(
+    to bottom,
+    rgba(17, 17, 17, 0.66) 0,
+    rgba(40, 40, 40, 0.47) 294px,
+    rgba(81, 81, 81, 0.16) 588px,
+    rgba(81, 81, 81, 0.16) 100%
+  );
 }
 
 /*
@@ -406,8 +412,9 @@
   }
 
   .content {
+    --content-pad-top: 40px;
     gap: 40px;
-    padding: 40px 16px 0;
+    padding: var(--content-pad-top) 16px 0;
   }
 
   .hero {
