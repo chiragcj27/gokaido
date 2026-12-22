@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { type BlogPostDetail, formatBlogDate, getBlogPost, getBlogPosts } from "../../lib/blogs";
 import { DUMMY_BLOG_POSTS } from "../../lib/fallbacks";
+import { jsonLdHtml } from "../../lib/jsonLd";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
@@ -57,7 +58,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   return (
     <main className="pb-16 pt-6 lg:pt-10">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
 
       <article>
         <header className="mx-auto max-w-3xl px-4 sm:px-8">

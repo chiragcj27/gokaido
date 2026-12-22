@@ -66,3 +66,47 @@ export const suggestLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
 });
+
+function ipLimiter(windowMs: number, max: number, error: string, skip?: (req: Request) => boolean) {
+  return rateLimit({
+    windowMs,
+    max,
+    skip,
+    keyGenerator: (req: Request) => ipKeyGenerator(req.ip ?? ""),
+    message: { error },
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
+}
+
+// Catch-all for state-changing requests (POST/PUT/PATCH/DELETE), per IP.
+// Reads aren't counted: the storefront's server-side page fetches all come
+// from one server IP and would trip a per-IP read limit. ICICI's callbacks
+// are skipped (its servers, many orders). Generous enough for an admin
+// working through a catalogue.
+const WRITE_LIMIT_EXEMPT = new Set(["/orders/payment-return", "/orders/payment-advice"]);
+export const writeLimiter = ipLimiter(
+  5 * 60 * 1000,
+  300,
+  "Too many requests. Please slow down.",
+  (req) => ["GET", "HEAD", "OPTIONS"].includes(req.method) || WRITE_LIMIT_EXEMPT.has(req.path)
+);
+
+// otpSendLimiter is per phone; this caps one IP texting many different
+// numbers (each SMS is paid for).
+export const otpSendIpLimiter = ipLimiter(60 * 60 * 1000, 10, "Too many OTP requests. Please try again later.");
+
+// Registration (needs a fresh OTP token anyway) and token refresh.
+export const authIpLimiter = ipLimiter(15 * 60 * 1000, 30, "Too many attempts. Please wait a few minutes.");
+
+// Coupon apply — stops guessing codes.
+export const couponApplyLimiter = ipLimiter(10 * 60 * 1000, 15, "Too many coupon attempts. Please wait 10 minutes.");
+
+// Orders (each one reserves stock and calls ICICI) and payment retries.
+export const orderLimiter = ipLimiter(10 * 60 * 1000, 20, "Too many orders. Please wait a few minutes.");
+
+// Review submission.
+export const reviewLimiter = ipLimiter(60 * 60 * 1000, 20, "Too many reviews. Please try again later.");
+
+// Upload presigns (signed-in only; admins upload many product photos at once).
+export const uploadLimiter = ipLimiter(10 * 60 * 1000, 200, "Too many uploads. Please wait a few minutes.");

@@ -12,15 +12,17 @@ import {
   otpSendLimiter,
   otpVerifyLimiter,
   adminLoginLimiter,
+  otpSendIpLimiter,
+  authIpLimiter,
 } from "../middleware/rate-limit.js";
 
 const router: express.Router = Router();
 
-router.post("/otp/send", otpSendLimiter, sendOtp);
+router.post("/otp/send", otpSendIpLimiter, otpSendLimiter, sendOtp);
 router.post("/otp/verify", otpVerifyLimiter, verifyOtp);
-router.post("/register", register);
+router.post("/register", authIpLimiter, register);
 router.post("/admin/login", adminLoginLimiter, adminLogin);
-router.post("/refresh", refreshToken);
+router.post("/refresh", authIpLimiter, refreshToken);
 router.get("/me", requireAuth, getMe);
 
 export default router;

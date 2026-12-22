@@ -141,8 +141,9 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 - [ ] Core Web Vitals pass (<3s load)
 - [ ] Image compression + lazy loading audit
 - [ ] SSL — deploy-time
-- [ ] CSRF/XSS protection — no `helmet`/CSRF middleware yet. Rate limiting covers OTP send/verify, admin login and franchise enquiries only
-- [ ] GDPR cookie consent banner
+- [x] CSRF/XSS protection — helmet + Origin check on writes, Mongo-operator key stripping, JSON error handler (no stacks), async-error routing, per-route + global write rate limits, escaped JSON-LD, security headers on web/admin. See "Security" in CLAUDE.md
+- [ ] Bot protection — Cloudflare (free plan) in front at deploy, and/or Turnstile/reCAPTCHA on OTP send + enquiry forms (needs client's keys)
+- [x] GDPR cookie consent banner — `components/CookieConsent/`
 
 ## Phase 2 — Post Launch
 

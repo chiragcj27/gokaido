@@ -13,6 +13,7 @@ import Faq from "../Faq/Faq";
 import { useCart } from "../../lib/cartStore";
 import { DEFAULT_SIZE_GUIDE } from "../../lib/pdp/defaults";
 import type { PdpProduct } from "../../lib/pdp/types";
+import { jsonLdHtml } from "../../lib/jsonLd";
 
 // Structured data must carry absolute URLs; the feed uses the same base (API SITE_URL).
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -156,7 +157,7 @@ export default function ProductPageClient({
   return (
     <main className="flex flex-col pb-16 lg:pb-24">
       {/* eslint-disable-next-line react/no-danger */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
 
       {/* Gallery sits outside the max-width container so the photo runs edge to edge, with the
           breadcrumb overlaid on it. */}

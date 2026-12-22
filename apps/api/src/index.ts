@@ -1,5 +1,9 @@
 import "dotenv/config";
 import express, { type Express } from "express";
+// Routes rejected promises from async handlers to the error handler; without
+// it, a throw in any async controller is an unhandled rejection, which
+// crashes Node 22 (and the whole API with it).
+import "express-async-errors";
 import cors from "cors";
 import { connectDB } from "@gokaido/database";
 import authRouter from "./routes/auth.js";
@@ -30,8 +34,16 @@ import adminDashboardRouter from "./routes/adminDashboard.js";
 import adminCustomerRouter from "./routes/adminCustomer.js";
 import rewardsRouter from "./routes/rewards.js";
 import { startRewardExpirySweep } from "./services/rewards.js";
+import { errorHandler, rejectForeignOrigins, sanitizeMongoKeys, securityHeaders } from "./middleware/security.js";
+import { writeLimiter } from "./middleware/rate-limit.js";
 
 const app: Express = express();
+
+// Trust proxy — needed for rate limiters to read the real IP behind the load
+// balancer. Set before any middleware that reads req.ip.
+app.set("trust proxy", 1);
+
+app.use(securityHeaders);
 
 // The storefront and admin portal are separate origins from this API (even
 // in dev — different ports), so every real request is cross-origin.
@@ -50,7 +62,10 @@ app.use(
   })
 );
 
-app.use(express.json());
+app.use(rejectForeignOrigins(allowedOrigins));
+app.use(express.json({ limit: "1mb" }));
+app.use(sanitizeMongoKeys);
+app.use("/api", writeLimiter);
 
 // Serverless (Vercel) never runs the boot-time connect below, so connect on
 // demand; connectDB is a no-op once connected.
@@ -64,9 +79,6 @@ app.use(async (_req, res, next) => {
     res.status(503).json({ error: "Database unavailable" });
   }
 });
-
-// Trust proxy — needed for rate limiter to read real IP behind load balancer
-app.set("trust proxy", 1);
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
@@ -99,6 +111,11 @@ app.use("/api/admin/franchise-enquiries", adminFranchiseEnquiryRouter);
 app.use("/api/admin/dashboard", adminDashboardRouter);
 app.use("/api/admin/customers", adminCustomerRouter);
 app.use("/api/rewards", rewardsRouter);
+
+app.use("/api", (_req, res) => {
+  res.status(404).json({ error: "Not found" });
+});
+app.use(errorHandler);
 
 const mongoUri = process.env.MONGODB_URI;
 

@@ -9,6 +9,7 @@ import {
   retryPayment,
 } from "../controllers/order.controller.js";
 import { requireAuth, optionalAuth } from "../middleware/auth.js";
+import { orderLimiter } from "../middleware/rate-limit.js";
 
 const router: express.Router = Router();
 
@@ -20,11 +21,11 @@ const urlencoded = express.urlencoded({ extended: true });
 router.post("/payment-return", urlencoded, paymentReturn);
 router.post("/payment-advice", urlencoded, paymentAdvice);
 
-router.post("/", optionalAuth, createOrder);
+router.post("/", orderLimiter, optionalAuth, createOrder);
 router.get("/", requireAuth, listMyOrders);
 router.get("/:id", requireAuth, getOrder);
 router.get("/:id/check-status", requireAuth, checkPaymentStatus);
-router.post("/:id/retry-payment", requireAuth, retryPayment);
+router.post("/:id/retry-payment", orderLimiter, requireAuth, retryPayment);
 // No customer cancel: only the team cancels, from admin (client policy).
 
 export default router;

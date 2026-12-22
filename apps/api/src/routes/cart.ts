@@ -10,6 +10,7 @@ import {
   removeCoupon,
 } from "../controllers/cart.controller.js";
 import { optionalAuth, requireAuth } from "../middleware/auth.js";
+import { couponApplyLimiter } from "../middleware/rate-limit.js";
 
 const router: express.Router = Router();
 
@@ -21,7 +22,7 @@ router.patch("/items/:productId/:variantSku", updateItemQuantity);
 router.delete("/items/:productId/:variantSku", removeItem);
 router.delete("/", clearCart);
 router.post("/merge", requireAuth, mergeGuestCart);
-router.post("/coupon", applyCoupon);
+router.post("/coupon", couponApplyLimiter, applyCoupon);
 router.delete("/coupon", removeCoupon);
 
 export default router;

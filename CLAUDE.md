@@ -179,6 +179,17 @@ Data: `GET /api/events` (active only, `sortOrder` asc) → `lib/events.ts` (5 mi
 
 **Cookie consent banner** (`components/CookieConsent/`, mounted in the root layout): first visit shows Accept all / Reject all / Manage preferences (analytics, marketing). Footer "Cookie Settings" reopens it. The choice is in localStorage `gokaido:cookie-consent` (`lib/cookieConsent.ts`). No optional tags are installed yet. **Any analytics/marketing script (GA4, GTM, Meta Pixel…) must load only through `whenConsented("analytics" | "marketing", load)`**. When you add one, list it in the cookie policy and bump `CONSENT_VERSION` so everyone is asked again.
 
+## Security
+
+API (`apps/api/src/middleware/security.ts`, wired in `index.ts`):
+- **helmet** with a `default-src 'none'` CSP (the API only returns JSON/XML), HSTS, CORP `cross-origin`.
+- **Origin check** on POST/PUT/PATCH/DELETE: a browser `Origin` not in `CORS_ORIGINS` gets 403. No Origin (server-to-server) passes. ICICI's `payment-return`/`payment-advice` are exempt (secureHash verifies them). Auth is a Bearer header, never a cookie, so this is defence in depth, not the only CSRF guard. Keep it that way: moving tokens to cookies would need real CSRF tokens.
+- **`sanitizeMongoKeys`** strips `$`-prefixed / dotted / `__proto__` keys from `req.body` and `req.query` before any route. Still validate with Zod. This is the backstop. It runs before route-level body parsers, so ICICI's urlencoded callbacks are untouched (their hash covers the body as received).
+- **`express-async-errors`** + `errorHandler`: a throw in an async controller becomes a JSON 500 (no stack to the client) instead of an unhandled rejection that crashes Node 22. Malformed JSON → 400, body > 1 MB → 413, unknown `/api/*` → 404.
+- **Rate limits** (`middleware/rate-limit.ts`, per IP unless noted): every write 300 / 5 min (reads aren't counted: the storefront's server-side fetches share one IP); OTP send 3 / 10 min per phone **and** 10 / hour per IP (SMS costs money); OTP verify 5 / 15 min per phone; admin login 5 / 15 min per email; register + refresh 30 / 15 min; coupon apply 15 / 10 min; orders + retry-payment 20 / 10 min; reviews 20 / hour; upload presign 200 / 10 min; enquiries 5 / hour; search 30 / min; suggest 120 / min.
+
+Storefront/admin (`next.config.ts`): `frame-ancestors`, `object-src 'none'`, `base-uri`, `form-action 'self'` CSP, nosniff, Referrer-Policy, Permissions-Policy, HSTS in production, admin also `X-Robots-Tag: noindex`. There's **no `script-src` CSP**, on purpose: Next needs per-request nonces for that, which would make every page dynamic and lose the fetch cache. The XSS boundaries are React's escaping, `sanitizeBlogHtml.ts` for blog bodies, and `lib/jsonLd.ts#jsonLdHtml` for every `application/ld+json` script. Never `JSON.stringify` straight into one, since a `</script>` in a product name would break out.
+
 ## Notifications (MSG91)
 
 All SMS, WhatsApp and email go through **MSG91** (replaced Twilio for OTP and Resend for email), with one `MSG91_AUTH_KEY`. With the key unset, sends are logged to the console instead (local dev).
