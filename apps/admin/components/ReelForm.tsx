@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { api, ApiError } from "../lib/api";
-import type { Product, Reel } from "../lib/types";
+import type { Reel } from "../lib/types";
+import ProductPicker, { type PickedProduct } from "./ProductPicker";
 import ImageUpload from "./ImageUpload";
 import VideoUpload from "./VideoUpload";
 
@@ -18,19 +19,24 @@ export default function ReelForm({ reel, onDone, onCancel }: Props) {
   const [videoUrl, setVideoUrl] = useState(reel?.videoUrl ?? "");
   const [posterUrl, setPosterUrl] = useState(reel?.posterUrl ?? "");
   const [instagramUrl, setInstagramUrl] = useState(reel?.instagramUrl ?? "");
-  const [product, setProduct] = useState(reel?.product ?? "");
+  const [product, setProduct] = useState<PickedProduct | null>(null);
+  // The reel stores only the product id; fetch its name/image for the picker's card.
+  const [productLoading, setProductLoading] = useState(Boolean(reel?.product));
   const [sortOrder, setSortOrder] = useState(reel ? String(reel.sortOrder) : "0");
   const [isActive, setIsActive] = useState(reel?.isActive ?? true);
-  const [products, setProducts] = useState<Product[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    if (!reel?.product) return;
+    const id = reel.product;
     api
-      .get<{ products: Product[] }>("/api/products?limit=100&sort=newest&status=all")
-      .then((res) => setProducts(res.products))
-      .catch(() => setError("Failed to load products for the picker"));
-  }, []);
+      .get<{ products: PickedProduct[] }>(`/api/products/admin/lookup?id=${encodeURIComponent(id)}`)
+      // A product deleted since keeps its id on the reel; show the id rather than dropping the link silently.
+      .then((res) => setProduct(res.products[0] ?? { _id: id, name: "Deleted product", slug: id, image: null, isActive: false }))
+      .catch(() => setError("Couldn't load this reel's product"))
+      .finally(() => setProductLoading(false));
+  }, [reel?.product]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -47,7 +53,7 @@ export default function ReelForm({ reel, onDone, onCancel }: Props) {
       videoUrl,
       posterUrl,
       instagramUrl,
-      product,
+      product: product?._id ?? "",
       sortOrder: Number(sortOrder) || 0,
       isActive,
     };
@@ -74,27 +80,29 @@ export default function ReelForm({ reel, onDone, onCancel }: Props) {
 
       {error && <p className="form-error">{error}</p>}
 
+      <div className="full-width">
+        {productLoading ? (
+          <p className="form-hint">Loading featured product…</p>
+        ) : (
+          <ProductPicker
+            label="Featured product (optional)"
+            value={product}
+            onChange={setProduct}
+            clearable
+            placeholder="Search by product name, slug or SKU — leave empty for video only"
+          />
+        )}
+        <p className="form-hint">
+          Shown as the small card on the reel (image, name, price). Uses the product&apos;s card image — an inactive
+          product is left off until it&apos;s live again.
+        </p>
+      </div>
+
       <div className="form-grid">
         <label>
           Title (admin only)
           <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} required />
           <p className="form-hint">A label to recognise this reel in the list — not shown on the website.</p>
-        </label>
-        <label>
-          Featured product
-          <select value={product} onChange={(e) => setProduct(e.target.value)}>
-            <option value="">None — video only</option>
-            {products.map((p) => (
-              <option key={p._id} value={p._id}>
-                {p.name}
-                {p.isActive ? "" : " (inactive)"}
-              </option>
-            ))}
-          </select>
-          <p className="form-hint">
-            Shown as the small card on the reel (image, name, price). Uses the product&apos;s card image — an inactive
-            product is left off until it&apos;s live again.
-          </p>
         </label>
         <label>
           Instagram reel link

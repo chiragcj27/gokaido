@@ -92,6 +92,8 @@ export interface Review {
   product: string | { _id: string; name: string; slug: string };
   user?: string | { _id: string; name?: string; mobile: string };
   guestName?: string;
+  /** Public name the customer chose on the storefront review form. */
+  displayName?: string;
   rating: number;
   title?: string;
   body?: string;

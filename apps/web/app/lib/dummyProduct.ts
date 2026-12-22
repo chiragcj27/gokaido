@@ -227,7 +227,7 @@ export const dummyProduct: DummyProduct = {
       { stars: 1, count: 19 },
     ],
     talkedAbout: ["Comfort", "Durability", "Sizing", "Padding", "Value for money"],
-    photoCount: 5,
+    photos: [], // filled in below from the reviews' media
   },
   reviews: [
     {
@@ -242,6 +242,7 @@ export const dummyProduct: DummyProduct = {
       text: "Solid protection for sparring, doesn't shift around during drills. Sizing runs true.",
       thumbsUp: 14,
       thumbsDown: 1,
+      media: [1, 2, 3].map(() => ({ url: DUMMY_IMAGE, kind: "image" as const })),
     },
     {
       id: "r2",
@@ -255,6 +256,7 @@ export const dummyProduct: DummyProduct = {
       text: "Good quality for the price. Straps could be a touch longer for adjustment.",
       thumbsUp: 6,
       thumbsDown: 0,
+      media: [1, 2].map(() => ({ url: DUMMY_IMAGE, kind: "image" as const })),
     },
     {
       id: "r3",
@@ -268,6 +270,7 @@ export const dummyProduct: DummyProduct = {
       text: "Bought for my son's dojo sessions, holding up well after a couple months of use.",
       thumbsUp: 3,
       thumbsDown: 0,
+      media: [],
     },
     {
       id: "r4",
@@ -281,6 +284,7 @@ export const dummyProduct: DummyProduct = {
       text: "Comfortable for long sessions and the padding holds up well against sparring contact.",
       thumbsUp: 5,
       thumbsDown: 1,
+      media: [],
     },
     {
       id: "r5",
@@ -294,6 +298,7 @@ export const dummyProduct: DummyProduct = {
       text: "Great fit out of the box, no break-in period needed. Would recommend sizing up if in-between sizes.",
       thumbsUp: 9,
       thumbsDown: 0,
+      media: [],
     },
   ],
   faqs: [
@@ -319,6 +324,10 @@ export const dummyProduct: DummyProduct = {
     },
   ],
 };
+
+dummyProduct.reviewSummary.photos = dummyProduct.reviews.flatMap((review) =>
+  review.media.map((m) => ({ ...m, review })),
+);
 
 export function getProductBySlug(slug: string): DummyProduct | null {
   return dummyProduct.slug === slug

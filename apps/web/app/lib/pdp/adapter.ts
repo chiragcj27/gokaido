@@ -2,6 +2,7 @@ import type {
   ApiColor,
   ApiListProduct,
   ApiProduct,
+  ApiReview,
   ApiReviewsResponse,
   ApiSizeGuide,
 } from "./apiTypes";
@@ -12,6 +13,7 @@ import type {
   ProductAccordionEntry,
   ProductColorOption,
   ProductReview,
+  ReviewPhoto,
   ProductVariant,
   RelatedProduct,
   SizeGuide,
@@ -139,10 +141,16 @@ function toSizeGuide(guide: ApiSizeGuide | null, fallback: SizeGuide): SizeGuide
   };
 }
 
-function toReviews(data: ApiReviewsResponse): ProductReview[] {
-  return data.reviews.map((r) => ({
+const VIDEO_EXTENSION = /\.(mp4|webm|mov)(\?|#|$)/i;
+
+export function reviewMediaKind(url: string): "image" | "video" {
+  return VIDEO_EXTENSION.test(url) ? "video" : "image";
+}
+
+function toReview(r: ApiReview): ProductReview {
+  return {
     id: r._id,
-    author: r.user?.name ?? r.guestName ?? "Gokaido customer",
+    author: r.displayName || r.user?.name || r.guestName || "Gokaido customer",
     rating: r.rating,
     verified: r.isVerifiedPurchase,
     date: r.createdAt,
@@ -151,7 +159,17 @@ function toReviews(data: ApiReviewsResponse): ProductReview[] {
     thumbsUp: r.helpfulVotes,
     // The backend only tracks helpful votes, not down-votes.
     thumbsDown: 0,
-  }));
+    media: (r.mediaUrls ?? []).map((url) => ({ url, kind: reviewMediaKind(url) })),
+  };
+}
+
+function toReviewPhotos(data: ApiReviewsResponse): ReviewPhoto[] {
+  // Older API builds don't send mediaReviews: fall back to the reviews already loaded.
+  const source = data.mediaReviews ?? data.reviews;
+  return source.flatMap((r) => {
+    const review = toReview(r);
+    return review.media.map((m) => ({ ...m, review }));
+  });
 }
 
 export interface PdpSources {
@@ -244,11 +262,11 @@ export function toPdpProduct(src: PdpSources): PdpProduct | null {
       totalCount: summary.totalCount,
       recommendPercent: summary.recommendPercent,
       breakdown: summary.breakdown,
-      // Neither is collected by the reviews backend yet.
+      // Not collected by the reviews backend yet.
       talkedAbout: [],
-      photoCount: 0,
+      photos: toReviewPhotos(reviews),
     },
-    reviews: toReviews(reviews),
+    reviews: reviews.reviews.map(toReview),
     faqs,
   };
 }

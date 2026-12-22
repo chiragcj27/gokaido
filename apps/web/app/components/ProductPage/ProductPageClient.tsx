@@ -197,7 +197,11 @@ export default function ProductPageClient({
           />
         )}
         {product.buildYourKit.length > 0 && <BuildYourKit items={product.buildYourKit} />}
-        <CustomerReviews summary={product.reviewSummary} reviews={product.reviews} />
+        <CustomerReviews
+          summary={product.reviewSummary}
+          reviews={product.reviews}
+          writeReviewHref={product.id ? `${basePath}/${product.slug}/review` : undefined}
+        />
         {product.relatedProducts.length > 0 && <RelatedProducts products={product.relatedProducts} />}
       </div>
       {/* Outside the max-width container: the FAQ section runs full width with its own padding. */}

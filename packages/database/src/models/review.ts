@@ -12,6 +12,9 @@ export interface IReview {
   order?: mongoose.Types.ObjectId;
   // Freeform reviewer name for an admin-manual review with no linked account.
   guestName?: string;
+  // Name the customer chose to show publicly on the review ("What's your public
+  // name?" on the storefront form). Falls back to the account name when unset.
+  displayName?: string;
   // Which admin manually created this review, if any (unset for
   // customer-submitted reviews).
   createdBy?: mongoose.Types.ObjectId;
@@ -51,6 +54,7 @@ const reviewSchema = new mongoose.Schema<IReview>(
       ref: "Order",
     },
     guestName: String,
+    displayName: String,
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
 
     rating: { type: Number, required: true, min: 1, max: 5 },

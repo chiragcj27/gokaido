@@ -10,9 +10,13 @@ interface Props {
   compact?: boolean;
   /** Show a ← button to move a photo earlier — for forms where order matters (first = cover). */
   reorderable?: boolean;
+  /** Also accept MP4/WebM videos (only for purposes whose API rule allows them, e.g. `review`). */
+  allowVideo?: boolean;
 }
 
-export default function MultiImageUpload({ purpose, values, onChange, compact, reorderable }: Props) {
+const isVideoUrl = (url: string) => /\.(mp4|webm|mov)(\?|#|$)/i.test(url);
+
+export default function MultiImageUpload({ purpose, values, onChange, compact, reorderable, allowVideo }: Props) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,7 +51,11 @@ export default function MultiImageUpload({ purpose, values, onChange, compact, r
     <div className={`image-upload ${compact ? "image-upload-compact" : ""}`}>
       {values.map((url, i) => (
         <div key={url} className="image-upload-item">
-          <img src={url} alt="" className={compact ? "thumb" : "image-upload-preview"} />
+          {isVideoUrl(url) ? (
+            <video src={`${url}#t=0.1`} muted preload="metadata" className={compact ? "thumb" : "image-upload-preview"} />
+          ) : (
+            <img src={url} alt="" className={compact ? "thumb" : "image-upload-preview"} />
+          )}
           {reorderable && i > 0 && (
             <button type="button" className="link-button image-upload-move" title="Move earlier" onClick={() => moveEarlier(i)}>
               ←
@@ -60,7 +68,7 @@ export default function MultiImageUpload({ purpose, values, onChange, compact, r
       ))}
       <input
         type="file"
-        accept="image/png,image/jpeg,image/webp"
+        accept={`image/png,image/jpeg,image/webp${allowVideo ? ",video/mp4,video/webm" : ""}`}
         multiple
         onChange={handleFiles}
         disabled={uploading}

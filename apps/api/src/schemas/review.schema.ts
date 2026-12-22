@@ -12,6 +12,12 @@ export const createReviewSchema = z.object({
   title: z.string().trim().max(120).optional(),
   body: z.string().trim().max(3000).optional(),
   mediaUrls: z.array(mediaUrlSchema).max(6).optional(),
+  displayName: z.string().trim().min(1).max(60).optional(),
+});
+
+export const reviewEligibilityQuerySchema = z.object({
+  product: objectIdSchema,
+  order: objectIdSchema.optional(),
 });
 
 export const reviewListQuerySchema = z.object({
@@ -51,3 +57,18 @@ export const createAdminReviewSchema = z
     message: "Provide either an existing user id or a guest name",
     path: ["guestName"],
   });
+
+// Admin edit of any review. `guestName` only applies to admin-entered reviews (no account behind
+// them) and `displayName` to customer ones — the controller ignores whichever doesn't fit.
+export const updateAdminReviewSchema = z
+  .object({
+    guestName: z.string().trim().min(1).max(100),
+    displayName: z.string().trim().max(60),
+    rating: z.coerce.number().int().min(1).max(5),
+    title: z.string().trim().max(120),
+    body: z.string().trim().max(3000),
+    mediaUrls: z.array(mediaUrlSchema).max(6),
+    isVerifiedPurchase: z.boolean(),
+    status: z.enum(["pending", "approved", "rejected"]),
+  })
+  .partial();

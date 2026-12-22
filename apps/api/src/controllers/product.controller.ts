@@ -298,3 +298,35 @@ export async function deleteProduct(req: Request, res: Response): Promise<void> 
 
   res.json({ product });
 }
+
+/**
+ * Admin product picker: case-insensitive match on name, slug or variant SKU, inactive products
+ * included. A plain indexed-field regex on purpose — the storefront search (`?search=`) costs an
+ * embedding call per query and is rate-limited, which is wrong for an admin typing.
+ * `?id=` returns just that product. No `q` returns the most recently updated products, so the picker has something to show on focus.
+ */
+export async function lookupProducts(req: Request, res: Response): Promise<void> {
+  const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
+  // `id` fetches one known product — for forms that store only the id (e.g. a reel being edited).
+  const id = typeof req.query.id === "string" && mongoose.Types.ObjectId.isValid(req.query.id) ? req.query.id : null;
+  const pattern = q ? new RegExp(escapeRegex(q), "i") : null;
+  const products = await Product.find(
+    id ? { _id: id } : pattern ? { $or: [{ name: pattern }, { slug: pattern }, { "variants.sku": pattern }] } : {}
+  )
+    .select("name slug sport category cardImage images isActive")
+    .sort({ updatedAt: -1 })
+    .limit(20)
+    .lean<{ _id: unknown; name: string; slug: string; sport?: string; category?: string; cardImage?: string; images?: string[]; isActive: boolean }[]>();
+
+  res.json({
+    products: products.map((p) => ({
+      _id: String(p._id),
+      name: p.name,
+      slug: p.slug,
+      sport: p.sport,
+      category: p.category,
+      image: p.cardImage || p.images?.[0] || null,
+      isActive: p.isActive,
+    })),
+  });
+}

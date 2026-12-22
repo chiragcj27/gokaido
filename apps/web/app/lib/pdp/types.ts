@@ -97,6 +97,18 @@ export interface ProductReview {
   text: string;
   thumbsUp: number;
   thumbsDown: number;
+  /** Customer photos/videos (S3 URLs). */
+  media: ReviewMedia[];
+}
+
+export interface ReviewMedia {
+  url: string;
+  kind: "image" | "video";
+}
+
+/** One tile of the photo strip above the review list — opens with the review it came from. */
+export interface ReviewPhoto extends ReviewMedia {
+  review: ProductReview;
 }
 
 export interface ReviewSummary {
@@ -105,7 +117,8 @@ export interface ReviewSummary {
   recommendPercent: number;
   breakdown: { stars: 5 | 4 | 3 | 2 | 1; count: number }[];
   talkedAbout: string[];
-  photoCount: number;
+  /** Newest customer photos/videos across all approved reviews. */
+  photos: ReviewPhoto[];
 }
 
 export interface Faq {

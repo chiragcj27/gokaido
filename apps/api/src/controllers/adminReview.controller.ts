@@ -4,6 +4,7 @@ import {
   adminReviewListQuerySchema,
   rejectReviewSchema,
   createAdminReviewSchema,
+  updateAdminReviewSchema,
 } from "../schemas/review.schema.js";
 import { recalculateProductRating } from "../utils/productRating.js";
 
@@ -130,4 +131,58 @@ export async function rejectReview(req: Request, res: Response): Promise<void> {
   // Reject can un-approve a previously-approved review, so recompute either way.
   await recalculateProductRating(review.product);
   res.json({ review });
+}
+
+export async function updateReview(req: Request, res: Response): Promise<void> {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    res.status(400).json({ error: "Invalid review id" });
+    return;
+  }
+  const parsed = updateAdminReviewSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid review data" });
+    return;
+  }
+
+  const review = await Review.findById(req.params.id);
+  if (!review) {
+    res.status(404).json({ error: "Review not found" });
+    return;
+  }
+
+  const { guestName, displayName, status, title, body, ...rest } = parsed.data;
+  Object.assign(review, rest);
+  // Empty strings clear the optional text fields rather than storing "".
+  if (title !== undefined) review.title = title || undefined;
+  if (body !== undefined) review.body = body || undefined;
+  if (review.user) {
+    if (displayName !== undefined) review.displayName = displayName || undefined;
+  } else if (guestName !== undefined) {
+    review.guestName = guestName;
+  }
+  if (status && status !== review.status) {
+    review.status = status;
+    review.moderatedBy = new mongoose.Types.ObjectId(req.user!.id);
+    review.moderatedAt = new Date();
+    if (status !== "rejected") review.rejectionReason = undefined;
+  }
+  await review.save();
+
+  // Rating or status may have changed: recompute from the approved set either way.
+  await recalculateProductRating(review.product);
+  res.json({ review });
+}
+
+export async function deleteReview(req: Request, res: Response): Promise<void> {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    res.status(400).json({ error: "Invalid review id" });
+    return;
+  }
+  const review = await Review.findByIdAndDelete(req.params.id);
+  if (!review) {
+    res.status(404).json({ error: "Review not found" });
+    return;
+  }
+  await recalculateProductRating(review.product);
+  res.status(204).end();
 }

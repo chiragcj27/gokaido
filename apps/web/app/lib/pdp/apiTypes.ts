@@ -68,7 +68,9 @@ export interface ApiReview {
   title?: string;
   body?: string;
   guestName?: string;
+  displayName?: string;
   user?: { name?: string } | null;
+  mediaUrls?: string[];
   isVerifiedPurchase: boolean;
   helpfulVotes: number;
   createdAt: string;
@@ -76,6 +78,8 @@ export interface ApiReview {
 
 export interface ApiReviewsResponse {
   reviews: ApiReview[];
+  /** Newest approved reviews that carry photos/videos (first page only). */
+  mediaReviews?: ApiReview[];
   summary: {
     average: number;
     totalCount: number;

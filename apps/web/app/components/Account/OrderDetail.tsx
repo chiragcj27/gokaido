@@ -5,10 +5,12 @@
 // Order details — Figma "Orders 3". Opened from the orders table via `?tab=orders&order={id}`.
 
 import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ApiRequestError, useAuth } from "../../lib/auth/authStore";
 import { STATUS_TONE_CLASS, itemCount, orderStatus, productsLabel, type Order, type OrderAddress, type OrderStatus } from "./orders";
-import { ErrorText, formatInr, inputClass, labelClass, outlineButtonClass, redButtonClass } from "./ui";
+import { ErrorText, formatInr, outlineButtonClass, redButtonClass } from "./ui";
 
 const STEPS = [
   { label: "Order Placed", icon: "/account/step-placed.svg" },
@@ -96,98 +98,69 @@ function AddressColumn({ title, address, email }: { title: string; address: Orde
 
 const divider = <span aria-hidden="true" className="hidden w-px self-stretch bg-[#8f8f8f] md:block" />;
 
-function ReviewForm({ order, onDone }: { order: Order; onDone: () => void }) {
+interface Reviewable {
+  productId: string;
+  slug: string | null;
+  name: string;
+  image: string | null;
+  reviewed: boolean;
+}
+
+/**
+ * "Leave a Rating": the review form lives on its own page (/products/{slug}/review), so this lists
+ * the order's products, each linking there with the order pinned. A one-product order goes
+ * straight to the page.
+ */
+function ReviewPicker({ order, onDone }: { order: Order; onDone: () => void }) {
   const { authFetch } = useAuth();
-  // One entry per distinct product (an order can hold several sizes/colours of the same product).
-  const products = [...new Map(order.items.filter((i) => i.product).map((i) => [i.product!, i.productName])).entries()];
-  const [product, setProduct] = useState(products[0]?.[0] ?? "");
-  const [rating, setRating] = useState(0);
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [busy, setBusy] = useState(false);
+  const router = useRouter();
+  const [items, setItems] = useState<Reviewable[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
 
-  if (products.length === 0) return null;
+  useEffect(() => {
+    authFetch<{ items: Reviewable[] }>(`/reviews/order/${order._id}`)
+      .then(({ items }) => {
+        const open = items.filter((i) => i.slug && !i.reviewed);
+        if (items.length === 1 && open.length === 1) {
+          router.push(`/products/${open[0].slug}/review?order=${order._id}`);
+          return;
+        }
+        setItems(items);
+      })
+      .catch((err) => setError(err instanceof ApiRequestError ? err.message : "Couldn't load this order's products."));
+  }, [authFetch, order._id, router]);
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!rating) return setError("Pick a star rating.");
-    setBusy(true);
-    setError(null);
-    try {
-      await authFetch("/reviews", {
-        method: "POST",
-        body: JSON.stringify({ product, order: order._id, rating, title: title.trim() || undefined, body: body.trim() || undefined }),
-      });
-      setDone(true);
-    } catch (err) {
-      setError(err instanceof ApiRequestError ? err.message : "Couldn't submit your review.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  if (done) {
-    return (
-      <div className="flex w-full items-center justify-between gap-4 bg-[#111] p-6 font-sans text-sm text-paper">
-        Thanks! Your review will appear once it&apos;s approved.
+  return (
+    <div className="flex w-full flex-col gap-4 bg-[#111] p-6">
+      <div className="flex items-center justify-between gap-4">
+        <h3 className="m-0 font-sans text-lg font-medium text-paper">Leave a Rating</h3>
         <button type="button" onClick={onDone} className={outlineButtonClass}>
           Close
         </button>
       </div>
-    );
-  }
-
-  return (
-    <form onSubmit={submit} className="flex w-full flex-col gap-4 bg-[#111] p-6">
-      <h3 className="m-0 font-sans text-lg font-medium text-paper">Leave a Rating</h3>
-      {products.length > 1 && (
-        <label className="flex flex-col gap-1.5">
-          <span className={labelClass}>Product</span>
-          <select value={product} onChange={(e) => setProduct(e.target.value)} className={inputClass}>
-            {products.map(([id, name]) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <div role="radiogroup" aria-label="Rating" className="flex gap-1">
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button
-            key={n}
-            type="button"
-            role="radio"
-            aria-checked={rating === n}
-            aria-label={`${n} star${n === 1 ? "" : "s"}`}
-            onClick={() => setRating(n)}
-            className={`text-3xl leading-none ${n <= rating ? "text-gold" : "text-paper/25"} hover:text-gold`}
-          >
-            ★
-          </button>
-        ))}
-      </div>
-      <input placeholder="Title (optional)" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} />
-      <textarea
-        placeholder="Tell others what you thought (optional)"
-        maxLength={3000}
-        rows={4}
-        value={body}
-        onChange={(e) => setBody(e.target.value)}
-        className={`${inputClass} h-auto py-3`}
-      />
       <ErrorText>{error}</ErrorText>
-      <div className="flex gap-3">
-        <button type="button" onClick={onDone} className={outlineButtonClass}>
-          Cancel
-        </button>
-        <button type="submit" disabled={busy} className={`${redButtonClass} px-6`}>
-          {busy ? "Submitting…" : "Submit Review"}
-        </button>
-      </div>
-    </form>
+      {!items && !error && <p className="m-0 font-sans text-sm text-paper/40">Loading…</p>}
+      {items?.map((item) => (
+        <div key={item.productId} className="flex items-center justify-between gap-4 rounded bg-[#1b1b1b] p-3">
+          <span className="flex min-w-0 items-center gap-3">
+            {item.image && <img src={item.image} alt="" className="h-12 w-12 shrink-0 rounded object-cover" />}
+            <span className="truncate font-sans text-sm text-paper">{item.name}</span>
+          </span>
+          {item.reviewed ? (
+            <span className="shrink-0 font-sans text-sm text-paper/50">Reviewed</span>
+          ) : item.slug ? (
+            <Link
+              href={`/products/${item.slug}/review?order=${order._id}`}
+              className={`${redButtonClass} shrink-0 px-5`}
+            >
+              Write a Review
+            </Link>
+          ) : (
+            <span className="shrink-0 font-sans text-sm text-paper/50">No longer available</span>
+          )}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -243,7 +216,7 @@ export default function OrderDetail({ orderId, onBack }: { orderId: string; onBa
     <div className="mx-auto flex w-full max-w-[984px] flex-col items-stretch gap-2.5 overflow-hidden rounded">
       {header}
 
-      {rating && <ReviewForm order={order} onDone={() => setRating(false)} />}
+      {rating && <ReviewPicker order={order} onDone={() => setRating(false)} />}
 
       <section className="flex flex-col gap-6 bg-[#111] p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4 rounded bg-[#252525] p-4 sm:p-6">

@@ -7,6 +7,7 @@ import {
   updateProduct,
   deleteProduct,
   suggestProductsHandler,
+  lookupProducts,
 } from "../controllers/product.controller.js";
 import { bulkUploadProducts, downloadBulkTemplate } from "../controllers/productBulk.controller.js";
 import { requireAuth, requireRole, optionalAuth } from "../middleware/auth.js";
@@ -42,6 +43,7 @@ router.post(
 );
 
 router.get("/suggest", suggestLimiter, suggestProductsHandler);
+router.get("/admin/lookup", requireAuth, requireRole("admin", "superadmin"), lookupProducts);
 router.get("/", searchLimiter, optionalAuth, listProducts);
 router.get("/:slug", getProductBySlug);
 
