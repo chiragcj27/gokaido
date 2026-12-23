@@ -1,11 +1,14 @@
 import type { Request, Response } from "express";
 import ExcelJS from "exceljs";
 import type { z } from "zod";
-import { Order, User, mongoose } from "@gokaido/database";
+import { Order, RewardTransaction, User, mongoose } from "@gokaido/database";
 import {
   adminCustomerFilterSchema,
   adminCustomerListQuerySchema,
+  customerRewardTransactionsQuerySchema,
+  rewardAdjustmentSchema,
 } from "../schemas/adminCustomer.schema.js";
+import { InsufficientPointsError, adjustPoints, expireDuePoints, getRewardsSummary } from "../services/rewards.js";
 import { escapeRegex } from "../utils/regex.js";
 import { addSheet, EXPORT_ROW_LIMIT, istDateRange, sendWorkbook } from "../utils/excel.js";
 
@@ -123,4 +126,81 @@ export async function exportCustomers(req: Request, res: Response): Promise<void
     rows
   );
   await sendWorkbook(res, workbook, "customers");
+}
+
+async function findCustomer(id: string): Promise<CustomerRow | null> {
+  if (!mongoose.isValidObjectId(id)) return null;
+  return User.findOne({ _id: id, role: "customer" }).select(CUSTOMER_FIELDS).lean<CustomerRow>();
+}
+
+// One customer with order stats and their rewards summary (balance, pending,
+// expiring, tier) — the admin customer page.
+export async function getCustomer(req: Request, res: Response): Promise<void> {
+  const customer = await findCustomer(String(req.params.id));
+  if (!customer) {
+    res.status(404).json({ error: "Customer not found" });
+    return;
+  }
+  const [stats, rewards] = await Promise.all([orderStatsFor([customer._id]), getRewardsSummary(customer._id)]);
+  // getRewardsSummary may have expired points, so read the balance from it.
+  res.json({ customer: { ...withStats([customer], stats)[0], rewardPoints: rewards.balance }, rewards });
+}
+
+export async function listCustomerRewardTransactions(req: Request, res: Response): Promise<void> {
+  const parsed = customerRewardTransactionsQuerySchema.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid query" });
+    return;
+  }
+  const customer = await findCustomer(String(req.params.id));
+  if (!customer) {
+    res.status(404).json({ error: "Customer not found" });
+    return;
+  }
+  const { page, limit } = parsed.data;
+  await expireDuePoints({ userId: customer._id });
+
+  const [transactions, total] = await Promise.all([
+    RewardTransaction.find({ user: customer._id })
+      .select("-allocations")
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .populate({ path: "adjustedBy", select: "name" })
+      .populate({ path: "order", select: "orderNumber" })
+      .lean(),
+    RewardTransaction.countDocuments({ user: customer._id }),
+  ]);
+
+  res.json({ transactions, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } });
+}
+
+export async function createRewardAdjustment(req: Request, res: Response): Promise<void> {
+  const parsed = rewardAdjustmentSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid adjustment" });
+    return;
+  }
+  const customer = await findCustomer(String(req.params.id));
+  if (!customer) {
+    res.status(404).json({ error: "Customer not found" });
+    return;
+  }
+
+  try {
+    const { balance } = await adjustPoints({
+      userId: customer._id,
+      points: parsed.data.points,
+      reason: parsed.data.reason,
+      adminId: req.user!.id,
+    });
+    res.status(201).json({ balance });
+  } catch (err) {
+    if (err instanceof InsufficientPointsError) {
+      res.status(400).json({ error: "The customer doesn't have that many points available to deduct" });
+      return;
+    }
+    console.error("Reward adjustment failed:", err);
+    res.status(500).json({ error: "Couldn't adjust points — nothing was changed" });
+  }
 }

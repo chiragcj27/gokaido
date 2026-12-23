@@ -101,7 +101,9 @@ export default function CustomersPage() {
             {customers.map((c) => (
               <tr key={c._id}>
                 <td>
-                  <strong>{c.name || "—"}</strong>
+                  <Link href={`/customers/${c._id}`}>
+                    <strong>{c.name || "—"}</strong>
+                  </Link>
                   <div className="cell-sub">
                     {c.mobile}
                     {c.email ? ` · ${c.email}` : ""}
@@ -114,6 +116,9 @@ export default function CustomersPage() {
                 <td className="mono">{c.rewardPoints}</td>
                 <td>{day(c.createdAt)}</td>
                 <td className="row-actions">
+                  <Link className="button-link" href={`/customers/${c._id}`}>
+                    Points
+                  </Link>
                   {c.mobile && (
                     <Link className="button-link" href={`/orders?search=${encodeURIComponent(c.mobile)}`}>
                       Orders

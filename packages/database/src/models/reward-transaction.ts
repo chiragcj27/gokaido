@@ -54,6 +54,9 @@ export interface IRewardTransaction {
   allocations?: IRewardAllocation[];
   reversedAt?: Date;
 
+  // admin_adjustment made from the admin portal: the admin who made it.
+  adjustedBy?: mongoose.Types.ObjectId;
+
   // Available balance after this transaction (for a pending credit: the
   // balance when it was recorded, refreshed when it releases).
   balance: number;
@@ -100,6 +103,7 @@ const rewardTransactionSchema = new mongoose.Schema<IRewardTransaction>(
       },
     ],
     reversedAt: Date,
+    adjustedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
 
     balance: { type: Number, required: true },
   },

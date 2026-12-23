@@ -355,6 +355,34 @@ export async function redeemPoints(
   );
   if (deducted.modifiedCount === 0) throw new InsufficientPointsError();
 
+  const allocations = await drawFromBatches(userId, points, session);
+
+  await RewardTransaction.create(
+    [
+      {
+        user: userId,
+        points: -points,
+        type: "redeemed",
+        description: `Redeemed for gift${points === 1 ? "" : "s"} on order ${order.orderNumber}`,
+        order: order._id,
+        allocations,
+        balance: await balanceOf(userId, session),
+      },
+    ],
+    { session }
+  );
+}
+
+/**
+ * Takes `points` out of the user's available batches, soonest-expiring first,
+ * and returns where they came from. The caller has already deducted them
+ * from User.rewardPoints (with the `$gte` guard) in the same transaction.
+ */
+async function drawFromBatches(
+  userId: ObjectIdLike,
+  points: number,
+  session: mongoose.ClientSession
+): Promise<IRewardAllocation[]> {
   const batches = await RewardTransaction.find({
     user: userId,
     status: "available",
@@ -383,21 +411,77 @@ export async function redeemPoints(
   // Balance said yes but the batches don't cover it — an unswept expiry or
   // a legacy balance. Abort rather than break the balance/batch invariant.
   if (left > 0) throw new InsufficientPointsError();
+  return allocations;
+}
 
-  await RewardTransaction.create(
-    [
-      {
-        user: userId,
-        points: -points,
-        type: "redeemed",
-        description: `Redeemed for gift${points === 1 ? "" : "s"} on order ${order.orderNumber}`,
-        order: order._id,
-        allocations,
-        balance: await balanceOf(userId, session),
-      },
-    ],
-    { session }
-  );
+// ---------------------------------------------------------------------------
+// Admin adjustments
+// ---------------------------------------------------------------------------
+
+/**
+ * Manual add/deduct from the admin portal. An addition is a new available
+ * batch that expires like any purchase (POINTS_VALIDITY_DAYS from today); a
+ * deduction draws from the soonest-expiring batches, like a gift redemption,
+ * and can't take the balance below zero. `reason` is the description the
+ * customer sees in their points history. Tier is unaffected — it comes from
+ * purchases, not points.
+ */
+export async function adjustPoints({
+  userId,
+  points,
+  reason,
+  adminId,
+}: {
+  userId: ObjectIdLike;
+  points: number;
+  reason: string;
+  adminId: ObjectIdLike;
+}): Promise<{ balance: number }> {
+  if (!Number.isInteger(points) || points === 0) throw new Error("points must be a non-zero integer");
+  await expireDuePoints({ userId });
+
+  return inTransaction(async (session) => {
+    const now = new Date();
+    if (points > 0) {
+      const user = await User.findByIdAndUpdate(userId, { $inc: { rewardPoints: points } }, { new: true, session }).select(
+        "rewardPoints"
+      );
+      const balance = user?.rewardPoints ?? 0;
+      await RewardTransaction.create(
+        [
+          {
+            user: userId,
+            points,
+            type: "admin_adjustment",
+            description: reason,
+            status: "available",
+            remaining: points,
+            availableAt: now,
+            expiresAt: pointsExpiryFrom(now),
+            adjustedBy: adminId,
+            balance,
+          },
+        ],
+        { session }
+      );
+      return { balance };
+    }
+
+    const amount = -points;
+    const deducted = await User.updateOne(
+      { _id: userId, rewardPoints: { $gte: amount } },
+      { $inc: { rewardPoints: -amount } },
+      { session }
+    );
+    if (deducted.modifiedCount === 0) throw new InsufficientPointsError();
+    const allocations = await drawFromBatches(userId, amount, session);
+    const balance = await balanceOf(userId, session);
+    await RewardTransaction.create(
+      [{ user: userId, points, type: "admin_adjustment", description: reason, allocations, adjustedBy: adminId, balance }],
+      { session }
+    );
+    return { balance };
+  });
 }
 
 /**

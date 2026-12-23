@@ -317,6 +317,29 @@ export interface Customer {
   lastOrderAt?: string;
 }
 
+/** GET /api/admin/customers/:id → rewards (same shape as the storefront's /users/me/rewards). */
+export interface CustomerRewards {
+  balance: number;
+  pending: number;
+  expiringSoon: { points: number; expiresAt: string }[];
+  membership: { tier: RewardTier; label: string; pointsPer1000: number; spend: number };
+  rules: { expiringSoonDays: number; validityDays: number };
+}
+
+export interface CustomerRewardTransaction {
+  _id: string;
+  points: number;
+  type: string;
+  description: string;
+  status?: "pending" | "available" | "void" | "expired" | "spent";
+  remaining?: number;
+  expiresAt?: string;
+  balance: number;
+  createdAt: string;
+  order?: { _id: string; orderNumber: string };
+  adjustedBy?: { _id: string; name?: string };
+}
+
 /** Things waiting on an admin — drives the sidebar badges. */
 export interface AttentionCounts {
   toShip: number;

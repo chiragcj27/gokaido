@@ -86,6 +86,7 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 - [x] My Addresses — backend + Addresses tab
 - [x] Reward Points dashboard — `GET /api/users/me/rewards` (tier, available/pending/expiring) + `/reward-transactions`; account "Rewards" tab (no Figma frame yet). Expiry runs lazily + hourly in-process sweep
 - [ ] Rewards tab + checkout gift picker — restyle when Figma frames arrive
+- [x] Admin points adjustment — customer page in admin (`/customers/{id}`): add/deduct with a reason the customer sees, full points history, who made each change
 - [x] Gift columns in product bulk upload — `isGift` (yes/no) + `giftMinTier` (prime/elite/gold), product-level, first row
 - [x] Refer & Earn — backend `GET /api/users/me/referrals`
 - [x] Refer & Earn UI — account "Refer & Earn" tab (code, `/account?ref=` sign-up link, WhatsApp/native share, referred friends with status); no Figma frame yet
