@@ -107,10 +107,10 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 ### 9. CRM & Notifications
 - [x] SMS OTP — backend
 - [x] SMS order status — backend (MSG91 Flow; needs DLT templates + env IDs to go live)
-- [x] WhatsApp order updates — backend (MSG91; needs Meta-approved templates + env names)
+- [x] WhatsApp order updates — backend (Meta Cloud API; needs Meta-approved templates + env names)
 - [x] Email: order confirmation/status — backend (MSG91 email templates)
 - [ ] Email: registration (no email collected at signup) and invoice (blocked on invoice generation)
-- [ ] Abandoned cart recovery (WhatsApp, 1hr after) — backend job; needs a scheduler (see Infra)
+- [x] Abandoned cart recovery (WhatsApp, 1hr after) — code done, opt-in only. To go live: real number + permanent token + app secret in env, webhook configured, Marketing template approved
 
 ### 10. Multilingual
 - [ ] EN/HI/MR/TA content plumbing (`next-intl` or similar) — no `[locale]` routing yet; every route currently sits at the root. Do this before the route tree grows further
@@ -166,7 +166,7 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 
 - [x] AWS S3 bucket + upload plumbing — `gokaido-web-storage` (versioned, SSE-S3, public reads under `public/*`), browser presigned uploads, scoped `gokaido-api-runtime` IAM user. Verified live end-to-end
 - [ ] Gokaido's own OpenAI key + own MongoDB Atlas cluster before launch — search currently runs on ChandraPO's OpenAI key (shared bill) and the Atlas cluster is shared with Chandra (another client's data; its 2 vector indexes leave Gokaido 1 of the free tier's 3 search-index slots). After switching: set `OPENAI_API_KEY`/`MONGODB_URI`, run `pnpm --filter @gokaido/api search:indexes` then `search:backfill`
-- [ ] Job scheduler (cron/queue) — needed for abandoned-cart recovery (reward-point expiry uses an in-process hourly sweep, fine for one EC2 instance)
+- [ ] Job scheduler (cron/queue) — not needed yet: reward-point expiry and abandoned-cart reminders are in-process sweeps (they don't run on Vercel)
 - [ ] AWS EC2 deployment pipeline
 - [ ] CI (lint/type-check on push)
 - [ ] Replace remaining placeholder data — see `DUMMY_DATA.md`

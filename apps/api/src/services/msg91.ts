@@ -1,13 +1,12 @@
-// MSG91 client — SMS (OTP + DLT flow templates), WhatsApp templates and email,
-// all on one authkey. Every template referenced here (DLT SMS, Meta-approved
-// WhatsApp, email) has to be created in the MSG91 dashboard first; this file
+// MSG91 client — SMS (OTP + DLT flow templates) and email, on one authkey.
+// WhatsApp goes straight to Meta instead (whatsapp.ts). Every template
+// referenced here has to be created in the MSG91 dashboard first; this file
 // only sends against them.
 //
 // With MSG91_AUTH_KEY unset (local dev) every send is logged to the console
 // instead, same as the old Twilio fallback.
 
 const CONTROL_BASE = "https://control.msg91.com/api/v5";
-const WHATSAPP_URL = "https://api.msg91.com/api/v5/whatsapp/whatsapp-outbound-message/bulk/";
 
 function getAuthKey(): string | undefined {
   return process.env.MSG91_AUTH_KEY || undefined;
@@ -79,38 +78,6 @@ export async function sendFlowSms(
     template_id: templateId,
     short_url: "0",
     recipients: [{ mobiles: to, ...vars }],
-  });
-}
-
-// WhatsApp template message. `bodyParams` fill {{1}}, {{2}}, … in order.
-export async function sendWhatsAppTemplate(
-  mobile: string,
-  templateName: string,
-  bodyParams: string[],
-  languageCode = "en"
-): Promise<void> {
-  const to = toMsg91Mobile(mobile);
-  const integratedNumber = process.env.MSG91_WHATSAPP_NUMBER;
-  if (!getAuthKey() || !integratedNumber) {
-    console.log(`[MSG91] WhatsApp ${templateName} → ${to}`, bodyParams);
-    return;
-  }
-  const components: Record<string, { type: "text"; value: string }> = {};
-  bodyParams.forEach((value, i) => {
-    components[`body_${i + 1}`] = { type: "text", value };
-  });
-  await post(WHATSAPP_URL, {
-    integrated_number: integratedNumber,
-    content_type: "template",
-    payload: {
-      messaging_product: "whatsapp",
-      type: "template",
-      template: {
-        name: templateName,
-        language: { code: languageCode, policy: "deterministic" },
-        to_and_components: [{ to: [to], components }],
-      },
-    },
   });
 }
 

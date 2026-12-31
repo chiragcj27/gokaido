@@ -107,7 +107,7 @@ export async function register(req: Request, res: Response): Promise<void> {
     return;
   }
 
-  const { name, referralCode: usedCode } = parsed.data;
+  const { name, referralCode: usedCode, marketingWhatsapp } = parsed.data;
 
   const user = await User.findOne({ mobile }) as mongoose.HydratedDocument<IUser> | null;
   if (!user) {
@@ -128,6 +128,7 @@ export async function register(req: Request, res: Response): Promise<void> {
 
   user.name = name;
   user.referralCode = referralCode;
+  if (marketingWhatsapp) user.marketing = { whatsapp: true, updatedAt: new Date(), source: "signup" };
   await user.save();
 
   if (usedCode) {
@@ -252,6 +253,8 @@ type PublicUserSource = {
   language: string;
   rewardPoints: number;
   referralCode?: string;
+  notifications?: IUser["notifications"];
+  marketing?: IUser["marketing"];
   role: string;
 };
 
@@ -265,6 +268,8 @@ function toPublicUser(user: PublicUserSource) {
     language: user.language,
     rewardPoints: user.rewardPoints,
     referralCode: user.referralCode,
+    notifications: user.notifications,
+    marketing: user.marketing,
     role: user.role,
   };
 }

@@ -23,6 +23,7 @@ export const verifyOtpSchema = z.object({
 export const registerSchema = z.object({
   name: nameSchema,
   referralCode: z.string().trim().toUpperCase().optional(),
+  marketingWhatsapp: z.boolean().optional(),
 });
 
 export const adminLoginSchema = z.object({

@@ -20,6 +20,8 @@ export interface INotification {
   body: string;
   status: "queued" | "sent" | "failed";
   error?: string;
+  // Provider's message id, matched against delivery webhooks (WhatsApp only)
+  externalId?: string;
   sentAt?: Date;
   metadata?: Record<string, unknown>;
   createdAt: Date;
@@ -56,6 +58,7 @@ const notificationSchema = new mongoose.Schema<INotification>(
       default: "queued",
     },
     error: String,
+    externalId: String,
     sentAt: Date,
     metadata: { type: mongoose.Schema.Types.Mixed },
   },
@@ -64,6 +67,7 @@ const notificationSchema = new mongoose.Schema<INotification>(
 
 notificationSchema.index({ user: 1, type: 1 });
 notificationSchema.index({ status: 1, createdAt: 1 });
+notificationSchema.index({ externalId: 1 }, { sparse: true });
 
 export const Notification =
   mongoose.models.Notification ??

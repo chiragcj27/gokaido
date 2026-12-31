@@ -8,6 +8,8 @@ import {
   mergeGuestCart,
   applyCoupon,
   removeCoupon,
+  syncCart,
+  getSavedCart,
 } from "../controllers/cart.controller.js";
 import { optionalAuth, requireAuth } from "../middleware/auth.js";
 import { couponApplyLimiter } from "../middleware/rate-limit.js";
@@ -17,6 +19,8 @@ const router: express.Router = Router();
 router.use(optionalAuth);
 
 router.get("/", getCart);
+router.put("/", requireAuth, syncCart);
+router.get("/saved", requireAuth, getSavedCart);
 router.post("/items", addItem);
 router.patch("/items/:productId/:variantSku", updateItemQuantity);
 router.delete("/items/:productId/:variantSku", removeItem);

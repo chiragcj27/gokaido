@@ -1,9 +1,7 @@
 "use client";
 
-// Client-side cart state, persisted to localStorage — stands in for the
-// real `Cart` document (see CLAUDE.md "Data Models Needed") until the
-// API wiring exists. Phase 1 scope only calls for a persistent
-// localStorage/cookie cart, so this is the whole store for now.
+// Client-side cart state, persisted to localStorage. This is the bag the site
+// works from; logged-in customers also get a server copy (lib/cartSync.tsx).
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
@@ -40,6 +38,8 @@ export interface CartAddEvent {
 
 interface CartContextValue {
   items: CartItem[];
+  /** The saved bag has been read from localStorage, so an empty `items` really means empty. */
+  hydrated: boolean;
   /** Total units across all lines — what the navbar badge shows. */
   itemCount: number;
   lastAdded: CartAddEvent | null;
@@ -48,6 +48,8 @@ interface CartContextValue {
   updateQuantity: (id: string, quantity: number) => void;
   removeItem: (id: string) => void;
   clearCart: () => void;
+  /** Fills an empty bag with previously saved lines; does nothing if it already has items. */
+  restoreItems: (items: CartItem[]) => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -110,11 +112,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems([]);
   }, []);
 
+  const restoreItems = useCallback((saved: CartItem[]) => {
+    setItems((prev) => (prev.length > 0 ? prev : saved));
+  }, []);
+
   const itemCount = useMemo(() => items.reduce((sum, line) => sum + line.quantity, 0), [items]);
 
   const value = useMemo(
-    () => ({ items, itemCount, lastAdded, dismissLastAdded, addItem, updateQuantity, removeItem, clearCart }),
-    [items, itemCount, lastAdded, dismissLastAdded, addItem, updateQuantity, removeItem, clearCart],
+    () => ({
+      items,
+      hydrated,
+      itemCount,
+      lastAdded,
+      dismissLastAdded,
+      addItem,
+      updateQuantity,
+      removeItem,
+      clearCart,
+      restoreItems,
+    }),
+    [items, hydrated, itemCount, lastAdded, dismissLastAdded, addItem, updateQuantity, removeItem, clearCart, restoreItems],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

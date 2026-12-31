@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { Cart, Product, mongoose, type ICartItem } from "@gokaido/database";
-import { addItemSchema, updateItemSchema, mergeCartSchema } from "../schemas/cart.schema.js";
+import { addItemSchema, updateItemSchema, mergeCartSchema, syncCartSchema } from "../schemas/cart.schema.js";
 import { applyCouponSchema } from "../schemas/coupon.schema.js";
 import { getEffectivePrice } from "../utils/pricing.js";
 import { validateCoupon } from "../utils/coupon.js";
@@ -46,8 +46,10 @@ function serializeCart(cart: LeanCart | null) {
 
 // Item quantities/prices drive coupon eligibility and discount amount, so any
 // change to the cart's contents invalidates a previously applied coupon —
-// the customer re-applies it and gets a freshly validated discount.
-function invalidateAppliedCoupon(cart: { appliedCoupon?: string; couponDiscount: number }): void {
+// the customer re-applies it and gets a freshly validated discount. It also
+// restarts the clock for the abandoned-bag reminder.
+function contentsChanged(cart: { appliedCoupon?: string; couponDiscount: number; itemsChangedAt?: Date }): void {
+  cart.itemsChangedAt = new Date();
   if (cart.appliedCoupon) {
     cart.appliedCoupon = undefined;
     cart.couponDiscount = 0;
@@ -120,7 +122,7 @@ export async function addItem(req: Request, res: Response): Promise<void> {
     });
   }
 
-  invalidateAppliedCoupon(cart);
+  contentsChanged(cart);
   cart.expiresAt = new Date(Date.now() + CART_TTL_MS);
   await cart.save();
 
@@ -172,7 +174,7 @@ export async function updateItemQuantity(req: Request, res: Response): Promise<v
     cart.items[index]!.quantity = quantity;
   }
 
-  invalidateAppliedCoupon(cart);
+  contentsChanged(cart);
   cart.expiresAt = new Date(Date.now() + CART_TTL_MS);
   await cart.save();
 
@@ -202,7 +204,7 @@ export async function removeItem(req: Request, res: Response): Promise<void> {
   }
 
   cart.items.splice(index, 1);
-  invalidateAppliedCoupon(cart);
+  contentsChanged(cart);
   await cart.save();
 
   res.json({ cart: serializeCart(cart.toObject()) });
@@ -279,7 +281,7 @@ export async function mergeGuestCart(req: Request, res: Response): Promise<void>
     }
   }
 
-  invalidateAppliedCoupon(userCart);
+  contentsChanged(userCart);
   userCart.expiresAt = new Date(Date.now() + CART_TTL_MS);
   await userCart.save();
   await guestCart.deleteOne();
@@ -342,4 +344,83 @@ export async function removeCoupon(req: Request, res: Response): Promise<void> {
   ).lean()) as LeanCart | null;
 
   res.json({ cart: serializeCart(cart) });
+}
+
+// Mirrors the storefront's bag (which lives in localStorage) for a logged-in
+// customer, so it can be reminded about and reopened on another device.
+// Stock isn't checked here; that happens when an order is placed. Lines whose
+// product or variant is gone are left out. An unchanged bag is a no-op, so
+// just reloading the site doesn't restart the reminder clock.
+export async function syncCart(req: Request, res: Response): Promise<void> {
+  const parsed = syncCartSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid request" });
+    return;
+  }
+
+  const products = (await Product.find({
+    _id: { $in: parsed.data.items.map((i) => i.productId) },
+    isActive: true,
+  }).lean()) as unknown as LeanProduct[];
+  const productMap = new Map(products.map((p) => [String(p._id), p]));
+
+  const lines = new Map<string, ICartItem>();
+  for (const { productId, variantSku, quantity } of parsed.data.items) {
+    const product = productMap.get(productId);
+    const variant = product?.variants.find((v) => v.sku === variantSku && v.isActive);
+    if (!product || !variant) continue;
+    lines.set(variantSku, {
+      product: product._id,
+      productName: product.name,
+      variantSku,
+      variantColor: variant.color,
+      variantSize: variant.size,
+      variantImage: variant.images[0] ?? product.images[0] ?? "",
+      quantity,
+      unitPrice: getEffectivePrice(variant),
+    });
+  }
+  const items = [...lines.values()];
+
+  const user = req.user!.id;
+  const cart = (await Cart.findOne({ user })) ?? new Cart({ user, items: [] });
+  const signature = (list: ICartItem[]) => list.map((i) => `${i.variantSku}:${i.quantity}`).sort().join("|");
+  if (signature(cart.items) !== signature(items)) {
+    cart.items = items;
+    contentsChanged(cart);
+  }
+  cart.expiresAt = new Date(Date.now() + CART_TTL_MS);
+  await cart.save();
+
+  res.json({ itemCount: items.length });
+}
+
+// The saved bag in the shape the storefront keeps its own lines in.
+export async function getSavedCart(req: Request, res: Response): Promise<void> {
+  const cart = (await Cart.findOne({ user: req.user!.id }).lean()) as LeanCart | null;
+  const products = (await Product.find({
+    _id: { $in: (cart?.items ?? []).map((i) => i.product) },
+    isActive: true,
+  }).lean()) as unknown as (LeanProduct & { slug: string; category: string; subcategory?: string })[];
+  const productMap = new Map(products.map((p) => [String(p._id), p]));
+
+  res.json({
+    items: (cart?.items ?? []).flatMap((item) => {
+      const product = productMap.get(String(item.product));
+      const variant = product?.variants.find((v) => v.sku === item.variantSku && v.isActive);
+      if (!product || !variant) return [];
+      return {
+        id: item.variantSku,
+        productId: String(product._id),
+        productSlug: product.slug,
+        name: product.name,
+        category: (product.subcategory ?? product.category).replace(/-/g, " "),
+        imageSrc: variant.images[0] ?? product.images[0] ?? "",
+        size: variant.size,
+        color: variant.color,
+        quantity: item.quantity,
+        price: getEffectivePrice(variant),
+      };
+    }),
+  });
 }

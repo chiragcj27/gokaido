@@ -1,5 +1,6 @@
-import { Notification, User, type IOrder, type NotificationChannel } from "@gokaido/database";
-import { sendFlowSms, sendTemplateEmail, sendWhatsAppTemplate } from "./msg91.js";
+import { Notification, Order, User, type INotification, type IOrder, type NotificationChannel } from "@gokaido/database";
+import { sendFlowSms, sendTemplateEmail } from "./msg91.js";
+import { sendWhatsAppTemplate } from "./whatsapp.js";
 
 const SITE_URL = (process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
@@ -11,8 +12,8 @@ export type OrderEvent =
 
 // Template variables per event, in order. WhatsApp templates take them as
 // {{1}}, {{2}}, … in this order; SMS Flow templates as ##var1##, ##var2##, …;
-// email templates by name ({{name}}, {{orderNumber}}, …). Create the MSG91
-// templates to match — a WhatsApp template with a different param count is
+// email templates by name ({{name}}, {{orderNumber}}, …). Create the
+// templates (WhatsApp Manager / MSG91) to match — a WhatsApp template with a different param count is
 // rejected by Meta.
 const EVENT_VARIABLES: Record<OrderEvent, (keyof OrderVars)[]> = {
   order_confirmed: ["name", "orderNumber", "total", "orderUrl"],
@@ -33,12 +34,13 @@ type OrderVars = {
   pointsEarned: string;
 };
 
-// Template per channel comes from env, e.g. MSG91_WHATSAPP_ORDER_SHIPPED
+// Template per channel comes from env, e.g. WHATSAPP_TEMPLATE_ORDER_SHIPPED
 // (template name), MSG91_SMS_ORDER_SHIPPED (Flow template ID),
 // MSG91_EMAIL_ORDER_SHIPPED (email template ID). An unset one just skips that
 // channel for that event, so channels can go live as templates get approved.
 function templateFor(channel: NotificationChannel, event: OrderEvent): string | undefined {
-  return process.env[`MSG91_${channel.toUpperCase()}_${event.toUpperCase()}`] || undefined;
+  const prefix = channel === "whatsapp" ? "WHATSAPP_TEMPLATE" : `MSG91_${channel.toUpperCase()}`;
+  return process.env[`${prefix}_${event.toUpperCase()}`] || undefined;
 }
 
 type Recipient = {
@@ -113,8 +115,11 @@ async function deliver(
     metadata: { orderNumber: order.orderNumber, vars },
   };
   try {
+    let externalId: string | undefined;
     if (channel === "whatsapp") {
-      await sendWhatsAppTemplate(to, templateId, keys.map((k) => all[k]));
+      // Only for templates approved with a variable in their header.
+      const header = process.env[`WHATSAPP_HEADER_${event.toUpperCase()}`] || undefined;
+      externalId = await sendWhatsAppTemplate(to, templateId, keys.map((k) => all[k]), header);
     } else if (channel === "sms") {
       await sendFlowSms(
         to,
@@ -124,7 +129,7 @@ async function deliver(
     } else {
       await sendTemplateEmail({ email: to, name: recipient.name }, templateId, vars);
     }
-    await Notification.create({ ...log, status: "sent", sentAt: new Date() });
+    await Notification.create({ ...log, status: "sent", sentAt: new Date(), externalId });
     return "sent";
   } catch (err) {
     const error = err instanceof Error ? err.message : String(err);
@@ -135,11 +140,11 @@ async function deliver(
 }
 
 // Fire-and-forget. Channel order (client decision, Dec 2026): WhatsApp first,
-// SMS only when WhatsApp wasn't sent (not configured, opted out, or the MSG91
-// call failed), email always, in parallel. MSG91 accepting a WhatsApp send is
-// counted as sent: a number that later turns out not to be on WhatsApp only
-// shows up in MSG91's delivery report, so it gets no SMS. Never throws — a
-// notification failure must not fail the order request that triggered it.
+// SMS only when WhatsApp wasn't sent (not configured, opted out, or Meta
+// refused it), email always, in parallel. If Meta accepts a message but then
+// can't deliver it, its webhook triggers the SMS (sendSmsFallback). Never
+// throws — a notification failure must not fail the order request that
+// triggered it.
 export function notifyOrder(order: IOrder, event: OrderEvent): void {
   void (async () => {
     try {
@@ -155,4 +160,11 @@ export function notifyOrder(order: IOrder, event: OrderEvent): void {
       console.error(`[notifications] ${event} for ${order.orderNumber} failed:`, err);
     }
   })();
+}
+
+/** SMS for an order update whose WhatsApp message Meta reported as undelivered. Other message types get none. */
+export async function sendSmsFallback(notification: INotification): Promise<void> {
+  if (!(notification.type in EVENT_VARIABLES)) return;
+  const order = (await Order.findOne({ orderNumber: notification.metadata?.orderNumber })) as IOrder | null;
+  if (order) await deliver("sms", notification.type as OrderEvent, await resolveRecipient(order), order);
 }

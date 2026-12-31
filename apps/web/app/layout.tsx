@@ -6,6 +6,7 @@ import CartToast from "./components/CartToast/CartToast";
 import WhatsAppButton from "./components/WhatsAppButton/WhatsAppButton";
 import CookieConsent from "./components/CookieConsent/CookieConsent";
 import { CartProvider } from "./lib/cartStore";
+import CartSync from "./lib/cartSync";
 import { AuthProvider } from "./lib/auth/authStore";
 import { getBestsellers, getCategories } from "./lib/catalog";
 import { getTrendingSearches, getWhatsAppContact } from "./lib/homepage";
@@ -42,6 +43,7 @@ export default async function RootLayout({
       <body className="bg-ink font-sans text-paper antialiased">
         <AuthProvider>
           <CartProvider>
+            <CartSync />
             <Navbar
               categories={categories.map((c) => ({ key: c.slug, label: c.name, href: c.href }))}
               trendingSearches={trendingSearches}

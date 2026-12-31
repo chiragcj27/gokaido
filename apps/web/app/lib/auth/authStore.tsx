@@ -22,6 +22,8 @@ export interface AuthUser {
   rewardPoints: number;
   referralCode?: string;
   notifications?: { whatsapp: boolean; sms: boolean; email: boolean };
+  /** Opt-in to promotional WhatsApp messages (bag reminders, offers). Off unless turned on. */
+  marketing?: { whatsapp: boolean };
 }
 
 interface Tokens {

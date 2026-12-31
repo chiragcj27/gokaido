@@ -96,7 +96,7 @@ const LANGUAGES: { value: AuthUser["language"]; label: string }[] = [
 ];
 
 const CHANNELS = [
-  { key: "whatsapp", label: "WhatsApp", hint: "Order updates and offers on WhatsApp" },
+  { key: "whatsapp", label: "WhatsApp", hint: "Order updates on WhatsApp" },
   { key: "sms", label: "SMS", hint: "Order status by text message" },
   { key: "email", label: "Email", hint: "Order confirmations and invoices" },
 ] as const;
@@ -153,6 +153,20 @@ export function SettingsTab() {
             />
           </label>
         ))}
+        <label className="flex cursor-pointer items-center justify-between gap-4 border-t border-white/10 pt-4">
+          <span className="flex flex-col">
+            <span className="font-sans text-sm text-paper">Reminders and offers</span>
+            <span className="font-sans text-[0.65rem] text-paper/50">
+              Bag reminders and offers on WhatsApp. Needs WhatsApp turned on above.
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            checked={user.marketing?.whatsapp ?? false}
+            onChange={(e) => patch({ marketing: { whatsapp: e.target.checked } })}
+            className="size-4 accent-red"
+          />
+        </label>
       </Panel>
 
       <ErrorText>{error}</ErrorText>

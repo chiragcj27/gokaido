@@ -82,9 +82,10 @@ function ipLimiter(windowMs: number, max: number, error: string, skip?: (req: Re
 // Catch-all for state-changing requests (POST/PUT/PATCH/DELETE), per IP.
 // Reads aren't counted: the storefront's server-side page fetches all come
 // from one server IP and would trip a per-IP read limit. ICICI's callbacks
-// are skipped (its servers, many orders). Generous enough for an admin
+// and Meta's WhatsApp webhook are skipped (their servers, many events; both
+// are signature-checked). Generous enough for an admin
 // working through a catalogue.
-const WRITE_LIMIT_EXEMPT = new Set(["/orders/payment-return", "/orders/payment-advice"]);
+const WRITE_LIMIT_EXEMPT = new Set(["/orders/payment-return", "/orders/payment-advice", "/webhooks/whatsapp"]);
 export const writeLimiter = ipLimiter(
   5 * 60 * 1000,
   300,

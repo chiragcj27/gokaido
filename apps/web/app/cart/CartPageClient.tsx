@@ -68,6 +68,14 @@ export default function CartPageClient({ recommended }: { recommended: RelatedPr
           >
             Start Shopping
           </Link>
+          {authStatus === "guest" && (
+            <Link
+              href={`/account?next=${encodeURIComponent("/cart")}`}
+              className="font-sans text-sm text-paper/60 underline hover:text-paper"
+            >
+              Log in to see your saved bag
+            </Link>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_360px]">

@@ -169,7 +169,20 @@ async function applyGatewayResult(
   }
 
   await order.save();
-  if (isSuccess) notifyStatus(order);
+  if (isSuccess) {
+    await clearPaidCart(order);
+    notifyStatus(order);
+  }
+}
+
+// Empties the customer's saved bag once its order is paid, unless they've
+// changed the bag since (a late callback must not wipe a newer one).
+async function clearPaidCart(order: mongoose.HydratedDocument<IOrder>): Promise<void> {
+  if (!order.user) return;
+  await Cart.updateOne(
+    { user: order.user, itemsChangedAt: { $not: { $gt: order.createdAt } } },
+    { $set: { items: [], couponDiscount: 0 }, $unset: { appliedCoupon: "" } }
+  );
 }
 
 // Customer notification sent when an order lands in each status.
@@ -410,10 +423,14 @@ export async function createOrder(req: Request, res: Response): Promise<void> {
   order.payment.tranCtx = saleResult.tranCtx;
   await order.save();
 
-  cart.items = [];
-  cart.appliedCoupon = undefined;
-  cart.couponDiscount = 0;
-  await cart.save();
+  // A customer's bag is kept until the payment succeeds (clearPaidCart), so an
+  // abandoned payment can be reminded about. Guests can't be reminded.
+  if (!req.user) {
+    cart.items = [];
+    cart.appliedCoupon = undefined;
+    cart.couponDiscount = 0;
+    await cart.save();
+  }
 
   res.status(201).json({
     order,

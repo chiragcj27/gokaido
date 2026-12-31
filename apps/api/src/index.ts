@@ -33,6 +33,8 @@ import adminFranchiseEnquiryRouter from "./routes/adminFranchiseEnquiry.js";
 import adminDashboardRouter from "./routes/adminDashboard.js";
 import adminCustomerRouter from "./routes/adminCustomer.js";
 import rewardsRouter from "./routes/rewards.js";
+import whatsappWebhookRouter from "./routes/whatsappWebhook.js";
+import { startCartReminderSweep } from "./services/cartReminders.js";
 import { startRewardExpirySweep } from "./services/rewards.js";
 import { errorHandler, rejectForeignOrigins, sanitizeMongoKeys, securityHeaders } from "./middleware/security.js";
 import { writeLimiter } from "./middleware/rate-limit.js";
@@ -63,7 +65,15 @@ app.use(
 );
 
 app.use(rejectForeignOrigins(allowedOrigins));
-app.use(express.json({ limit: "1mb" }));
+app.use(
+  express.json({
+    limit: "1mb",
+    // Meta signs the exact bytes it sent, so keep them for the webhook's check.
+    verify: (req, _res, buf) => {
+      if (req.url?.startsWith("/api/webhooks/whatsapp")) (req as { rawBody?: Buffer }).rawBody = buf;
+    },
+  })
+);
 app.use(sanitizeMongoKeys);
 app.use("/api", writeLimiter);
 
@@ -111,6 +121,7 @@ app.use("/api/admin/franchise-enquiries", adminFranchiseEnquiryRouter);
 app.use("/api/admin/dashboard", adminDashboardRouter);
 app.use("/api/admin/customers", adminCustomerRouter);
 app.use("/api/rewards", rewardsRouter);
+app.use("/api/webhooks/whatsapp", whatsappWebhookRouter);
 
 app.use("/api", (_req, res) => {
   res.status(404).json({ error: "Not found" });
@@ -133,6 +144,7 @@ if (!process.env.VERCEL) {
     .then(() => {
       console.log("Connected to MongoDB");
       startRewardExpirySweep();
+      startCartReminderSweep();
       app.listen(port, () => {
         console.log(`API running on http://localhost:${port}`);
       });

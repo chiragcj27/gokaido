@@ -171,6 +171,8 @@ function RegisterCard({ verified }: { verified: { mobile: string; tempToken: str
   const [referralCode, setReferralCode] = useState(() =>
     (refParam ?? "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20),
   );
+  // Must start unticked: the privacy policy promises express consent.
+  const [marketingWhatsapp, setMarketingWhatsapp] = useState(false);
   const [mobile, setMobile] = useState("");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -195,7 +197,7 @@ function RegisterCard({ verified }: { verified: { mobile: string; tempToken: str
     const res = await apiRequest<{ accessToken: string; refreshToken: string; user: AuthUser }>("/auth/register", {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ name, referralCode: referralCode.trim() || undefined }),
+      body: JSON.stringify({ name, referralCode: referralCode.trim() || undefined, marketingWhatsapp }),
     });
     let user = res.user;
     if (email.trim()) {
@@ -279,6 +281,16 @@ function RegisterCard({ verified }: { verified: { mobile: string; tempToken: str
           <OtpInput id="reg-otp" value={otp} onChange={setOtp} />
         </Field>
       )}
+
+      <label className="flex cursor-pointer items-start gap-2.5 font-sans text-xs text-paper/60">
+        <input
+          type="checkbox"
+          checked={marketingWhatsapp}
+          onChange={(e) => setMarketingWhatsapp(e.target.checked)}
+          className="mt-0.5 size-4 shrink-0 accent-red"
+        />
+        Send me bag reminders and offers on WhatsApp. You can turn this off at any time.
+      </label>
 
       <ErrorText>{error}</ErrorText>
 

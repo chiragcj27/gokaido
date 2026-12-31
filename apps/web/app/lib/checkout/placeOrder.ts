@@ -15,6 +15,7 @@
 
 import { ApiRequestError, apiRequest } from "../auth/authStore";
 import type { CartItem } from "../cartStore";
+import { pauseCartSync, resumeCartSync } from "../cartSync";
 import type { Address } from "../../components/Account/AddressesTab";
 import type { CustomerInfo } from "../../components/Checkout/CustomerInfoStep";
 import type { GiftPick } from "../rewards";
@@ -102,21 +103,7 @@ function toShippingAddress(customer: CustomerInfo) {
   };
 }
 
-/**
- * Logged-in customers ship to a saved address by id (`addressId`), or to a
- * newly typed one — saved to their account first when `saveAddress` is set,
- * so it's offered directly next time. Guests always send the address inline.
- */
-export async function placeOrderAndPay({
-  request,
-  isGuest,
-  items,
-  customer,
-  addressId,
-  saveAddress = false,
-  onAddressSaved,
-  gifts = [],
-}: {
+interface PlaceOrderArgs {
   request: Request;
   isGuest: boolean;
   items: CartItem[];
@@ -127,7 +114,34 @@ export async function placeOrderAndPay({
   onAddressSaved?: (address: Address) => void;
   /** Reward gifts to add at ₹0, paid for in points (logged-in only). */
   gifts?: GiftPick[];
-}): Promise<void> {
+}
+
+/**
+ * Logged-in customers ship to a saved address by id (`addressId`), or to a
+ * newly typed one — saved to their account first when `saveAddress` is set,
+ * so it's offered directly next time. Guests always send the address inline.
+ */
+export async function placeOrderAndPay(args: PlaceOrderArgs): Promise<void> {
+  // The background bag sync must not write to the server cart while it's being rebuilt.
+  await pauseCartSync();
+  try {
+    await submitOrder(args);
+  } catch (err) {
+    resumeCartSync();
+    throw err;
+  }
+}
+
+async function submitOrder({
+  request,
+  isGuest,
+  items,
+  customer,
+  addressId,
+  saveAddress = false,
+  onAddressSaved,
+  gifts = [],
+}: PlaceOrderArgs): Promise<void> {
   if (!isGuest && !addressId && saveAddress) {
     try {
       const { address } = await request<{ address: Address }>("/addresses", {

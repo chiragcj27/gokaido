@@ -11,7 +11,7 @@ export async function updateProfile(req: Request, res: Response): Promise<void> 
     return;
   }
 
-  const { notifications, ...rest } = parsed.data;
+  const { notifications, marketing, ...rest } = parsed.data;
 
   // Flattened into dot-notation $set so an omitted notification channel keeps
   // its existing value instead of the whole subdocument being replaced.
@@ -19,6 +19,11 @@ export async function updateProfile(req: Request, res: Response): Promise<void> 
   if (notifications?.whatsapp !== undefined) update["notifications.whatsapp"] = notifications.whatsapp;
   if (notifications?.sms !== undefined) update["notifications.sms"] = notifications.sms;
   if (notifications?.email !== undefined) update["notifications.email"] = notifications.email;
+  if (marketing) {
+    update["marketing.whatsapp"] = marketing.whatsapp;
+    update["marketing.updatedAt"] = new Date();
+    update["marketing.source"] = "settings";
+  }
 
   if (Object.keys(update).length === 0) {
     res.status(400).json({ error: "No updatable fields provided" });

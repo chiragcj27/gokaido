@@ -134,6 +134,10 @@ const sections: LegalSection[] = [
             correspondence with Our customer support.
           </li>
           <li>
+            <strong>Shopping bag:</strong> while You are signed in, We keep a copy of Your bag so that You can open it on
+            another device and, if You have opted in, so that We can remind You about it.
+          </li>
+          <li>
             <strong>Preferences:</strong> Your wishlist, notification choices (SMS, WhatsApp, email) and the delivery
             pincode You enter on product pages.
           </li>
@@ -233,7 +237,7 @@ const sections: LegalSection[] = [
             ["Customer support", "Responding to Your queries, complaints, enquiries and grievances; providing post-purchase support."],
             [
               "Marketing and promotions",
-              "Sending You promotional messages about new products, offers or events only with Your express consent, with an easy opt-out at any time.",
+              "Sending You promotional messages, including WhatsApp reminders about items left in Your bag, and news of products, offers or events, only with Your express consent, with an easy opt-out at any time.",
             ],
             ["Website improvement", "Analysing usage patterns and improving the features and functionality of the Website."],
             ["Legal compliance", "Complying with applicable laws, court orders and regulatory requirements, including tax and accounting obligations."],
@@ -271,8 +275,9 @@ const sections: LegalSection[] = [
         </p>
         <h3>6.3 Messaging providers</h3>
         <p>
-          Your mobile number, email address and order details are shared with Our messaging service provider (MSG91)
-          to deliver OTPs and order updates by SMS, WhatsApp and email.
+          Your mobile number, email address and order details are shared with Our messaging service providers to
+          deliver OTPs, order updates and, if You have opted in, reminders and offers: MSG91 for SMS and email, and Meta
+          (WhatsApp Business Platform) for WhatsApp.
         </p>
         <h3>6.4 Cloud, infrastructure and technology providers</h3>
         <p>

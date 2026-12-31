@@ -37,6 +37,15 @@ export interface IUser {
     email: boolean;
   };
 
+  // Express opt-in to promotional messages (bag reminders, offers), separate
+  // from the order updates above. Off until the customer turns it on;
+  // updatedAt/source are the consent record.
+  marketing?: {
+    whatsapp: boolean;
+    updatedAt?: Date;
+    source?: "signup" | "settings" | "whatsapp_stop";
+  };
+
   isActive: boolean;
   lastLoginAt?: Date;
   createdAt: Date;
@@ -78,6 +87,12 @@ const userSchema = new mongoose.Schema<IUser>(
       whatsapp: { type: Boolean, default: true },
       sms: { type: Boolean, default: true },
       email: { type: Boolean, default: true },
+    },
+
+    marketing: {
+      whatsapp: { type: Boolean, default: false },
+      updatedAt: Date,
+      source: { type: String, enum: ["signup", "settings", "whatsapp_stop"] },
     },
 
     isActive: { type: Boolean, default: true },
