@@ -65,6 +65,7 @@ export default function RelatedProducts({ title = "You Might Also Like", product
               originalPrice={product.mrp > 0 ? formatInr(product.mrp) : undefined}
               colors={product.colors}
               href={`/products/${product.slug}`}
+              wishlistId={product.id}
             />
           </div>
         ))}

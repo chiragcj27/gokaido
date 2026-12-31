@@ -2,12 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import PoppedCard, { type PoppedCardColor } from "../PoppedCard/PoppedCard";
+import { useQuickAdd } from "../QuickAdd/QuickAdd";
 import CollectionCategoryBar from "../CollectionCategoryBar/CollectionCategoryBar";
 import Footer from "../Footer/Footer";
 import CollectionMobile from "../CollectionMobile/CollectionMobile";
 
 export interface CollectionProduct {
+  /** Product slug (placeholder id on the sample page). */
   key: string;
+  /** Mongo `_id`. Missing on placeholder products: no add-to-cart or wishlist on those. */
+  id?: string;
   imageSrc: string;
   title: string;
   subtitle?: string;
@@ -35,6 +39,7 @@ interface CollectionSlideProps {
 }
 
 function CollectionSlide({ subcategory, isActive }: CollectionSlideProps) {
+  const quickAdd = useQuickAdd();
   return (
     <section
       data-collection-slide
@@ -80,7 +85,12 @@ function CollectionSlide({ subcategory, isActive }: CollectionSlideProps) {
             originalPrice={product.originalPrice}
             colors={product.colors}
             href={product.href}
-            onAddToCart={() => console.log(`Added ${product.title} to cart`)}
+            wishlistId={product.id}
+            onAddToCart={
+              product.id
+                ? (color) => quickAdd({ slug: product.key, title: product.title, colorName: color?.name })
+                : undefined
+            }
           />
         ))}
       </div>

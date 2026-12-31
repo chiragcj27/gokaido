@@ -26,8 +26,8 @@ type LeanCoupon = {
   validUntil: Date;
 };
 
-// Shared by cart-apply and (later) order-placement, so both sides of a coupon's
-// lifecycle agree on eligibility and discount math.
+// Shared by the storefront's quote, cart-apply and order placement, so every
+// step of a coupon's lifecycle agrees on eligibility and discount math.
 export async function validateCoupon(
   code: string,
   userId: string | undefined,
@@ -55,12 +55,14 @@ export async function validateCoupon(
   }
 
   // Per-user limit can only be enforced for logged-in users — a guest cart
-  // has no reliable identity to count prior redemptions against.
+  // has no reliable identity to count prior redemptions against. Only paid
+  // orders count (including ones refunded later): an abandoned payment stays
+  // "pending" forever, and must not use up the customer's coupon.
   if (userId) {
     const userUsageCount = await Order.countDocuments({
       user: userId,
       couponCode: coupon.code,
-      "payment.status": { $ne: "failed" },
+      "payment.status": { $in: ["paid", "refunded"] },
     });
     if (userUsageCount >= coupon.perUserLimit) {
       return { error: "You have already used this coupon the maximum number of times" };
@@ -98,6 +100,11 @@ export async function validateCoupon(
   if (coupon.maxDiscount !== undefined) discount = Math.min(discount, coupon.maxDiscount);
   discount = Math.min(discount, eligibleSubtotal);
   discount = Math.round(discount * 100) / 100;
+
+  // ICICI can't take a ₹0 payment, so a coupon can't cover the whole order.
+  if (subtotal - discount < 1) {
+    return { error: "This coupon covers your whole bag. Add another item to use it" };
+  }
 
   return { code: coupon.code, discount };
 }

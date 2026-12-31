@@ -27,12 +27,6 @@ These are wired to the real source; the dummy only shows when the API is unreach
 | `/blogs` list + `/blogs/{slug}` (`blogs/page.tsx`, `blogs/[slug]/page.tsx`) | Admin → Blog (`GET /api/blog-posts`, `GET /api/blog-posts/:slug` — published posts only) | No published post, or API down — `DUMMY_BLOG_POSTS`: 13 filler titles, lorem HTML body, existing site photos reused. Dummy slugs 404 once any real post exists |
 | `lib/pdp/defaults.ts` — `DEFAULT_SIZE_GUIDE` | Subcategory `sizeGuide` in admin | Subcategory has none |
 
-## Product listings
-
-| Where | What's fake | Real source |
-|---|---|---|
-| `components/Bestsellers`, `CollectionScroll` — `onAddToCart` | Card "add to cart" just `console.log`s | Needs a size picker (or open PDP) then cart store |
-
 ## Homepage sections
 
 | Where | What's fake | Real source |
@@ -77,7 +71,4 @@ These are wired to the real source; the dummy only shows when the API is unreach
 
 | Where | What's fake | Real behaviour |
 |---|---|---|
-| `components/Checkout/PaymentStep.tsx` — method choice + UPI ID | UPI/Card/Net Banking selection and the UPI ID field aren't sent anywhere — ICICI's hosted page offers every method itself | Drop the field, or pass a preferred `paymode` to `initiateSale` if ICICI supports it |
-| `cart/page.tsx` — save-for-later & discount code | `console.log` only | Wishlist API / cart coupon apply API (both exist in backend) |
-| `components/Bestsellers`, `CollectionScroll` — `onAddToCart` | Card "add to cart" just `console.log`s | Needs a size picker (or open PDP) then cart store |
 | `components/PoppedCardShowcase/PoppedCardShowcase.tsx` | Dev showcase with dummy cards — not imported anywhere | Delete when no longer needed |

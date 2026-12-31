@@ -27,6 +27,11 @@ export const syncCartSchema = z.object({
     .max(50),
 });
 
+// Prices a coupon against the storefront's bag without touching the server cart.
+export const quoteCouponSchema = syncCartSchema.extend({
+  code: z.string().trim().min(1, "Coupon code is required").max(50, "Invalid coupon code"),
+});
+
 export const mergeCartSchema = z.object({
   guestId: z.string().trim().min(1),
 });

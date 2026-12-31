@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { Cart, Product, mongoose, type ICartItem } from "@gokaido/database";
-import { addItemSchema, updateItemSchema, mergeCartSchema, syncCartSchema } from "../schemas/cart.schema.js";
+import { addItemSchema, updateItemSchema, mergeCartSchema, quoteCouponSchema, syncCartSchema } from "../schemas/cart.schema.js";
 import { applyCouponSchema } from "../schemas/coupon.schema.js";
 import { getEffectivePrice } from "../utils/pricing.js";
 import { validateCoupon } from "../utils/coupon.js";
@@ -346,26 +346,19 @@ export async function removeCoupon(req: Request, res: Response): Promise<void> {
   res.json({ cart: serializeCart(cart) });
 }
 
-// Mirrors the storefront's bag (which lives in localStorage) for a logged-in
-// customer, so it can be reminded about and reopened on another device.
-// Stock isn't checked here; that happens when an order is placed. Lines whose
-// product or variant is gone are left out. An unchanged bag is a no-op, so
-// just reloading the site doesn't restart the reminder clock.
-export async function syncCart(req: Request, res: Response): Promise<void> {
-  const parsed = syncCartSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid request" });
-    return;
-  }
-
+// The storefront's bag as cart lines at today's prices. Lines whose product or
+// variant is gone are left out.
+async function resolveLines(
+  bag: { productId: string; variantSku: string; quantity: number }[]
+): Promise<ICartItem[]> {
   const products = (await Product.find({
-    _id: { $in: parsed.data.items.map((i) => i.productId) },
+    _id: { $in: bag.map((i) => i.productId) },
     isActive: true,
   }).lean()) as unknown as LeanProduct[];
   const productMap = new Map(products.map((p) => [String(p._id), p]));
 
   const lines = new Map<string, ICartItem>();
-  for (const { productId, variantSku, quantity } of parsed.data.items) {
+  for (const { productId, variantSku, quantity } of bag) {
     const product = productMap.get(productId);
     const variant = product?.variants.find((v) => v.sku === variantSku && v.isActive);
     if (!product || !variant) continue;
@@ -380,7 +373,46 @@ export async function syncCart(req: Request, res: Response): Promise<void> {
       unitPrice: getEffectivePrice(variant),
     });
   }
-  const items = [...lines.values()];
+  return [...lines.values()];
+}
+
+// What a coupon is worth on the storefront's bag (which lives in localStorage),
+// for the cart and checkout totals. Saves nothing: the code is applied to the
+// server cart when the order is placed, and validated again there.
+export async function quoteCoupon(req: Request, res: Response): Promise<void> {
+  const parsed = quoteCouponSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid request" });
+    return;
+  }
+
+  const lines = await resolveLines(parsed.data.items);
+  const result = await validateCoupon(
+    parsed.data.code,
+    req.user?.id,
+    lines.map((i) => ({ product: String(i.product), quantity: i.quantity, unitPrice: i.unitPrice }))
+  );
+  if ("error" in result) {
+    res.status(400).json({ error: result.error });
+    return;
+  }
+
+  res.json(result);
+}
+
+// Mirrors the storefront's bag (which lives in localStorage) for a logged-in
+// customer, so it can be reminded about and reopened on another device.
+// Stock isn't checked here; that happens when an order is placed. Lines whose
+// product or variant is gone are left out. An unchanged bag is a no-op, so
+// just reloading the site doesn't restart the reminder clock.
+export async function syncCart(req: Request, res: Response): Promise<void> {
+  const parsed = syncCartSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid request" });
+    return;
+  }
+
+  const items = await resolveLines(parsed.data.items);
 
   const user = req.user!.id;
   const cart = (await Cart.findOne({ user })) ?? new Cart({ user, items: [] });

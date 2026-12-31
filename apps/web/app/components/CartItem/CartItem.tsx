@@ -43,13 +43,15 @@ export default function CartItem({ item, onQuantityChange, onRemove, onSaveForLa
           <p className="m-0 font-sans text-xs text-paper/50">
             Size: {item.size} <span className="mx-1">|</span> Color: {item.color}
           </p>
-          <button
-            type="button"
-            onClick={() => onSaveForLater(item.id)}
-            className="mt-1 w-fit cursor-pointer border-0 bg-transparent p-0 font-heading text-[11px] font-bold tracking-[0.02em] text-red uppercase hover:underline"
-          >
-            Save for Later
-          </button>
+          {item.productId && (
+            <button
+              type="button"
+              onClick={() => onSaveForLater(item.id)}
+              className="mt-1 w-fit cursor-pointer border-0 bg-transparent p-0 font-heading text-[11px] font-bold tracking-[0.02em] text-red uppercase hover:underline"
+            >
+              Save for Later
+            </button>
+          )}
         </div>
       </div>
 

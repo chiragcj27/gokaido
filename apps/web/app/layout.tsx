@@ -6,6 +6,8 @@ import CartToast from "./components/CartToast/CartToast";
 import WhatsAppButton from "./components/WhatsAppButton/WhatsAppButton";
 import CookieConsent from "./components/CookieConsent/CookieConsent";
 import { CartProvider } from "./lib/cartStore";
+import { WishlistProvider } from "./lib/wishlistStore";
+import { QuickAddProvider } from "./components/QuickAdd/QuickAdd";
 import CartSync from "./lib/cartSync";
 import { AuthProvider } from "./lib/auth/authStore";
 import { getBestsellers, getCategories } from "./lib/catalog";
@@ -43,19 +45,23 @@ export default async function RootLayout({
       <body className="bg-ink font-sans text-paper antialiased">
         <AuthProvider>
           <CartProvider>
-            <CartSync />
-            <Navbar
-              categories={categories.map((c) => ({ key: c.slug, label: c.name, href: c.href }))}
-              trendingSearches={trendingSearches}
-              bestsellers={bestsellers.products}
-            />
-            {children}
-            <CartToast />
-            <WhatsAppButton number={whatsapp.number} message={whatsapp.message} />
-            <CookieConsent />
-            <SiteFooter>
-              <Footer />
-            </SiteFooter>
+            <WishlistProvider>
+              <QuickAddProvider>
+                <CartSync />
+                <Navbar
+                  categories={categories.map((c) => ({ key: c.slug, label: c.name, href: c.href }))}
+                  trendingSearches={trendingSearches}
+                  bestsellers={bestsellers.products}
+                />
+                {children}
+                <CartToast />
+                <WhatsAppButton number={whatsapp.number} message={whatsapp.message} />
+                <CookieConsent />
+                <SiteFooter>
+                  <Footer />
+                </SiteFooter>
+              </QuickAddProvider>
+            </WishlistProvider>
           </CartProvider>
         </AuthProvider>
       </body>

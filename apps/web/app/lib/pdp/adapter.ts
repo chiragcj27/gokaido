@@ -31,7 +31,7 @@ export function slugify(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-function compareSizes(a: string, b: string): number {
+export function compareSizes(a: string, b: string): number {
   const ia = SIZE_ORDER.indexOf(a.toUpperCase());
   const ib = SIZE_ORDER.indexOf(b.toUpperCase());
   if (ia !== -1 && ib !== -1) return ia - ib;
@@ -77,6 +77,7 @@ function toCard(product: ApiListProduct, resolve: ReturnType<typeof colorLookup>
   const price = cheapest?.effectivePrice ?? 0;
   if (!price) return null;
   return {
+    id: product._id,
     key: product.slug,
     slug: product.slug,
     title: product.name,

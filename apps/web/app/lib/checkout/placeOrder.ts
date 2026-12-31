@@ -114,6 +114,8 @@ interface PlaceOrderArgs {
   onAddressSaved?: (address: Address) => void;
   /** Reward gifts to add at ₹0, paid for in points (logged-in only). */
   gifts?: GiftPick[];
+  /** Discount code to apply; the order isn't placed if the API refuses it. */
+  couponCode?: string;
 }
 
 /**
@@ -141,6 +143,7 @@ async function submitOrder({
   saveAddress = false,
   onAddressSaved,
   gifts = [],
+  couponCode,
 }: PlaceOrderArgs): Promise<void> {
   if (!isGuest && !addressId && saveAddress) {
     try {
@@ -157,6 +160,15 @@ async function submitOrder({
   }
 
   await syncServerCart(request, items);
+  // After the lines: any change to the server cart takes the coupon off again.
+  if (couponCode) {
+    try {
+      await request("/cart/coupon", { method: "POST", body: JSON.stringify({ code: couponCode }) });
+    } catch (err) {
+      if (err instanceof ApiRequestError) throw new Error(`${couponCode}: ${err.message}`);
+      throw err;
+    }
+  }
 
   const { order, redirectURI, tranCtx } = await request<CreateOrderResponse>("/orders", {
     method: "POST",

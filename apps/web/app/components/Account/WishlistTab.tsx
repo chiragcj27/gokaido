@@ -5,12 +5,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiRequest, useAuth } from "../../lib/auth/authStore";
-import { useCart } from "../../lib/cartStore";
+import { useWishlist } from "../../lib/wishlistStore";
 import type { ApiColor } from "../../lib/pdp/apiTypes";
 import { colorLookup } from "../../lib/pdp/adapter";
+import { useQuickAdd } from "../QuickAdd/QuickAdd";
 import PoppedCard from "../PoppedCard/PoppedCard";
 import { ErrorText, Panel, PanelTitle, formatPrice, redButtonClass } from "./ui";
 
@@ -48,8 +48,7 @@ function WishlistCard({
   resolveColor: ReturnType<typeof colorLookup>;
   onRemove: () => void;
 }) {
-  const router = useRouter();
-  const { addItem } = useCart();
+  const quickAdd = useQuickAdd();
   const active = (product.variants ?? []).filter((v) => v.isActive);
   const colors = [...new Map(active.map((v) => [v.color, { name: v.color, hex: resolveColor(v.color).hex }])).values()];
   const [color, setColor] = useState(colors[0]?.name ?? "");
@@ -57,25 +56,6 @@ function WishlistCard({
   const cheapest = active.reduce<WishlistVariant | undefined>((min, v) => (!min || v.basePrice < min.basePrice ? v : min), undefined);
   const subtitle = product.subcategory ?? product.category;
   const colorHref = color ? `/products/${product.slug}/${resolveColor(color).slug}` : `/products/${product.slug}`;
-
-  // A size has to be chosen before anything goes in the bag: add straight away only when the
-  // selected colour has exactly one size in stock, otherwise open that colour's product page.
-  const addToCart = () => {
-    const inStock = active.filter((v) => v.color === color && v.stock > 0);
-    if (inStock.length !== 1) return router.push(colorHref);
-    const v = inStock[0];
-    addItem({
-      id: v.sku,
-      productId: product._id,
-      productSlug: product.slug,
-      name: product.name,
-      category: subtitle,
-      imageSrc: v.images?.[0] ?? product.cardImage ?? PLACEHOLDER_IMAGE,
-      size: v.size,
-      color: v.color,
-      price: v.basePrice,
-    });
-  };
 
   return (
     <div className="relative">
@@ -90,7 +70,9 @@ function WishlistCard({
         originalPrice={cheapest?.mrp && cheapest.mrp > cheapest.basePrice ? formatPrice(cheapest.mrp) : undefined}
         colors={colors}
         onColorSelect={(c) => setColor(c.name)}
-        onAddToCart={product.isActive && active.length ? addToCart : undefined}
+        onAddToCart={product.isActive && active.length
+            ? () => quickAdd({ slug: product.slug, title: product.name, colorName: color })
+            : undefined}
       />
       <button
         type="button"
@@ -107,6 +89,7 @@ function WishlistCard({
 
 export default function WishlistTab() {
   const { authFetch } = useAuth();
+  const { setSaved } = useWishlist();
   const [items, setItems] = useState<WishlistProduct[] | null>(null);
   const [colors, setColors] = useState<ApiColor[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -130,7 +113,7 @@ export default function WishlistTab() {
   const remove = async (id: string) => {
     setItems((list) => list?.filter((p) => p._id !== id) ?? null);
     try {
-      await authFetch(`/users/me/wishlist/${id}`, { method: "DELETE" });
+      await setSaved(id, false);
     } catch {
       setError("Couldn't remove the item.");
       load();

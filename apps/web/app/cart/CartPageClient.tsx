@@ -2,18 +2,23 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import CartItem from "../components/CartItem/CartItem";
 import OrderSummary from "../components/OrderSummary/OrderSummary";
 import RelatedProducts from "../components/RelatedProducts/RelatedProducts";
 import { useAuth } from "../lib/auth/authStore";
 import { useCart } from "../lib/cartStore";
+import { useCoupon } from "../lib/coupon";
+import { useWishlist } from "../lib/wishlistStore";
 import type { RelatedProduct } from "../lib/pdp/types";
 
 export default function CartPageClient({ recommended }: { recommended: RelatedProduct[] }) {
   const { items, updateQuantity, removeItem } = useCart();
   const { status: authStatus } = useAuth();
+  const { setSaved } = useWishlist();
   const router = useRouter();
+  const coupon = useCoupon(items);
+  const [saveNotice, setSaveNotice] = useState<{ text: string; ok: boolean } | null>(null);
 
   const itemCount = useMemo(() => items.reduce((sum, item) => sum + item.quantity, 0), [items]);
   const subtotal = useMemo(() => items.reduce((sum, item) => sum + item.price * item.quantity, 0), [items]);
@@ -23,12 +28,22 @@ export default function CartPageClient({ recommended }: { recommended: RelatedPr
     return recommended.filter((p) => !inBag.has(p.slug)).slice(0, 8);
   }, [items, recommended]);
 
-  const handleSaveForLater = (id: string) => {
-    console.log(`Saved item ${id} for later`);
-  };
-
-  const handleApplyDiscount = (code: string) => {
-    console.log(`Applying discount code ${code}`);
+  // Moves the line to the wishlist. The wishlist holds products, so the size and colour aren't kept.
+  const handleSaveForLater = async (id: string) => {
+    const item = items.find((line) => line.id === id);
+    if (!item?.productId) return;
+    if (authStatus === "guest") {
+      router.push(`/account?next=${encodeURIComponent("/cart")}`);
+      return;
+    }
+    setSaveNotice(null);
+    try {
+      await setSaved(item.productId, true);
+      removeItem(id);
+      setSaveNotice({ text: `${item.name} moved to your wishlist.`, ok: true });
+    } catch {
+      setSaveNotice({ text: `Couldn't save ${item.name}. Please try again.`, ok: false });
+    }
   };
 
   // Checkout requires an account: guests go to Login / Sign Up first and are sent
@@ -57,6 +72,17 @@ export default function CartPageClient({ recommended }: { recommended: RelatedPr
           </Link>
         </div>
       </div>
+
+      {saveNotice && (
+        <p role="status" className="m-0 -mb-8 font-sans text-sm text-paper/70">
+          {saveNotice.text}{" "}
+          {saveNotice.ok && (
+            <Link href="/account?tab=wishlist" className="text-paper underline">
+              View wishlist
+            </Link>
+          )}
+        </p>
+      )}
 
       {items.length === 0 ? (
         <div className="flex flex-col items-center gap-4 rounded-2xl border border-white/10 bg-panel py-20 text-center">
@@ -104,7 +130,7 @@ export default function CartPageClient({ recommended }: { recommended: RelatedPr
             <OrderSummary
               itemCount={itemCount}
               subtotal={subtotal}
-              onApplyDiscount={handleApplyDiscount}
+              coupon={coupon}
               onCheckout={handleCheckout}
             />
           </div>

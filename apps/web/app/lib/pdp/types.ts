@@ -74,6 +74,8 @@ export interface KitAddOn {
 }
 
 export interface RelatedProduct {
+  /** Mongo `_id`. Missing on placeholder products, which can't be bought or wishlisted. */
+  id?: string;
   key: string;
   slug: string;
   title: string;

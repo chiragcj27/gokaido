@@ -77,6 +77,12 @@ const sections: LegalSection[] = [
               "Until You check out or remove them",
             ],
             [
+              <code key="k">gokaido:coupon</code>,
+              "Remembers the discount code You applied to Your bag.",
+              "Strictly necessary · local storage",
+              "Until You check out or remove it",
+            ],
+            [
               <code key="k">gokaido:guest-id</code>,
               "A random identifier that links Your bag to Your order when You check out without an account. It does not identify You personally.",
               "Strictly necessary · local storage",

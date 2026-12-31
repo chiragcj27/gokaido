@@ -51,6 +51,12 @@ export async function getWishlist(req: Request, res: Response): Promise<void> {
   res.json({ wishlist: user?.wishlist ?? [] });
 }
 
+/** Just the ids, for the hearts on product cards: every storefront visit by a logged-in customer asks for this. */
+export async function getWishlistIds(req: Request, res: Response): Promise<void> {
+  const user = (await User.findById(req.user!.id).select("wishlist").lean()) as { wishlist?: unknown[] } | null;
+  res.json({ productIds: (user?.wishlist ?? []).map(String) });
+}
+
 export async function addToWishlist(req: Request, res: Response): Promise<void> {
   const { productId } = req.params;
   if (!mongoose.Types.ObjectId.isValid(productId)) {

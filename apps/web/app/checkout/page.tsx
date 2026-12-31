@@ -15,6 +15,7 @@ import CustomerInfoStep, {
 } from "../components/Checkout/CustomerInfoStep";
 import OrderReviewStep from "../components/Checkout/OrderReviewStep";
 import { useCart } from "../lib/cartStore";
+import { useCoupon } from "../lib/coupon";
 import { useAuth } from "../lib/auth/authStore";
 import { guestRequest, placeOrderAndPay, validateCustomerInfo } from "../lib/checkout/placeOrder";
 import { useGiftCatalogue, useRewardsSummary, type GiftPick } from "../lib/rewards";
@@ -32,6 +33,7 @@ const STEP_ORDER: CheckoutStep[] = ["customer", "review"];
 export default function CheckoutPage() {
   const { items } = useCart();
   const { status: authStatus, user, authFetch } = useAuth();
+  const coupon = useCoupon(items);
   const [step, setStep] = useState<CheckoutStep>("customer");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -121,11 +123,13 @@ export default function CheckoutPage() {
           setAddressChoice(address._id);
         },
         gifts: giftPicks,
+        couponCode: coupon.applied?.code,
       });
       // Browser is now navigating to ICICI — leave the button disabled.
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not place your order. Please try again.");
       setSubmitting(false);
+      coupon.recheck(); // it may be why the order was refused
     }
   };
 
@@ -185,6 +189,7 @@ export default function CheckoutPage() {
         : "Place Order & Pay";
   const ctaDisabled =
     submitting ||
+    coupon.checking ||
     savedAddresses === null ||
     (step === "customer" && !usingSavedAddress && !isCustomerInfoComplete(customerInfo, { requireEmail: !isLoggedIn }));
 
@@ -219,12 +224,12 @@ export default function CheckoutPage() {
         <CheckoutStepper current={step} />
       </div>
 
-      {error && (
+      {(error ?? coupon.error) && (
         <p
           role="alert"
           className="m-0 rounded-lg border border-red/40 bg-red/10 px-4 py-3 font-sans text-sm text-paper"
         >
-          {error}
+          {error ?? coupon.error}
         </p>
       )}
 
@@ -257,6 +262,7 @@ export default function CheckoutPage() {
             itemCount={itemCount}
             gifts={giftPicks}
             subtotal={subtotal}
+            coupon={coupon.applied}
             shippingCost={0}
             ctaLabel={ctaLabel}
             onContinue={handleContinue}

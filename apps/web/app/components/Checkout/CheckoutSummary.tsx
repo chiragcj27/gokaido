@@ -5,6 +5,7 @@ export interface CheckoutSummaryProps {
   itemCount: number;
   gifts?: GiftPick[];
   subtotal: number;
+  coupon?: { code: string; discount: number } | null;
   shippingCost: number;
   shippingLabel?: string;
   ctaLabel: string;
@@ -15,13 +16,15 @@ export interface CheckoutSummaryProps {
 }
 
 function formatInr(amount: number) {
-  return `₹${amount.toLocaleString("en-IN")}`;
+  // Percentage discounts can leave paise.
+  return `₹${amount.toLocaleString("en-IN", { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2, maximumFractionDigits: 2 })}`;
 }
 
 export default function CheckoutSummary({
   itemCount,
   gifts = [],
   subtotal,
+  coupon,
   shippingCost,
   shippingLabel,
   ctaLabel,
@@ -29,7 +32,7 @@ export default function CheckoutSummary({
   ctaDisabled = false,
   note,
 }: CheckoutSummaryProps) {
-  const total = subtotal + shippingCost;
+  const total = subtotal - (coupon?.discount ?? 0) + shippingCost;
 
   return (
     <aside className="flex flex-col gap-6 rounded-2xl border border-white/10 bg-panel p-6">
@@ -42,6 +45,12 @@ export default function CheckoutSummary({
           </span>
           <span>{formatInr(subtotal)}</span>
         </div>
+        {coupon && (
+          <div className="flex items-center justify-between gap-3 text-gold">
+            <span className="min-w-0 break-words">Discount ({coupon.code})</span>
+            <span className="shrink-0">−{formatInr(coupon.discount)}</span>
+          </div>
+        )}
         {gifts.map((gift) => (
           <div key={gift.variantSku} className="flex items-start justify-between gap-3 text-paper">
             <span className="flex flex-col">

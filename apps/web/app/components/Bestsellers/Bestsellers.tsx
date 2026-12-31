@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useQuickAdd } from "../QuickAdd/QuickAdd";
 import PoppedCard, { type PoppedCardColor } from "../PoppedCard/PoppedCard";
 
 export interface BestsellerProduct {
+  /** Missing on placeholder products: no add-to-cart or wishlist on those. */
+  id?: string;
   slug: string;
   title: string;
   subtitle?: string;
@@ -61,6 +64,7 @@ export default function Bestsellers({
   compactTitle = false,
   loadingCount = 0,
 }: BestsellersProps) {
+  const quickAdd = useQuickAdd();
   const mobileHeader = Boolean(shopAllHref);
   return (
     <section className="w-full bg-ink px-4 py-16 text-paper sm:px-6 lg:px-8 lg:py-20">
@@ -107,9 +111,12 @@ export default function Bestsellers({
               originalPrice={product.mrp ? formatInr(product.mrp) : undefined}
               colors={product.colors}
               href={`/products/${product.slug}`}
-              // Placeholder like the other listing rows — a real add needs a
-              // size pick, which a card doesn't offer yet.
-              onAddToCart={() => console.log(`Added ${product.title} to cart`)}
+              wishlistId={product.id}
+              onAddToCart={
+                product.id
+                  ? (color) => quickAdd({ slug: product.slug, title: product.title, colorName: color?.name })
+                  : undefined
+              }
             />
           </div>
         ))}

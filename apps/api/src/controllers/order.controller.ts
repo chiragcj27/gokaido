@@ -20,6 +20,7 @@ import {
   adminUpdateOrderSchema,
 } from "../schemas/order.schema.js";
 import { addSheet, EXPORT_ROW_LIMIT, istDateRange, sendWorkbook } from "../utils/excel.js";
+import { validateCoupon } from "../utils/coupon.js";
 import { escapeRegex } from "../utils/regex.js";
 import { gatewayTxnNo, generateOrderNumber } from "../utils/orderNumber.js";
 import {
@@ -304,7 +305,25 @@ export async function createOrder(req: Request, res: Response): Promise<void> {
   }
 
   const subtotal = (cart.items as ICartItem[]).reduce((sum, i) => sum + i.quantity * i.unitPrice, 0);
-  const couponDiscount = cart.couponDiscount ?? 0;
+  // Validated again here: the discount saved on the cart may be from before the
+  // coupon expired or was used up on another order.
+  let couponDiscount = 0;
+  if (cart.appliedCoupon) {
+    const coupon = await validateCoupon(
+      cart.appliedCoupon,
+      req.user?.id,
+      (cart.items as ICartItem[]).map((i) => ({
+        product: String(i.product),
+        quantity: i.quantity,
+        unitPrice: i.unitPrice,
+      }))
+    );
+    if ("error" in coupon) {
+      res.status(400).json({ error: `${cart.appliedCoupon}: ${coupon.error}` });
+      return;
+    }
+    couponDiscount = coupon.discount;
+  }
   const deliveryCharge = 0; // TODO: real shipping-cost policy, not yet specified by client
 
   // Reward gifts: picked at checkout, shipped at ₹0, paid for in points —
@@ -336,7 +355,7 @@ export async function createOrder(req: Request, res: Response): Promise<void> {
   }
   const rewardPointsUsed = giftItems.reduce((sum, i) => sum + (i.pointsCost ?? 0), 0);
 
-  const total = Math.max(subtotal - couponDiscount + deliveryCharge, 0);
+  const total = Math.round(Math.max(subtotal - couponDiscount + deliveryCharge, 0) * 100) / 100;
 
   const orderNumber = await generateOrderNumber();
   const merchantTxnNo = gatewayTxnNo(orderNumber);

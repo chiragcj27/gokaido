@@ -100,8 +100,17 @@ export const otpSendIpLimiter = ipLimiter(60 * 60 * 1000, 10, "Too many OTP requ
 // Registration (needs a fresh OTP token anyway) and token refresh.
 export const authIpLimiter = ipLimiter(15 * 60 * 1000, 30, "Too many attempts. Please wait a few minutes.");
 
-// Coupon apply — stops guessing codes.
-export const couponApplyLimiter = ipLimiter(10 * 60 * 1000, 15, "Too many coupon attempts. Please wait 10 minutes.");
+// Coupon quote/apply — stops guessing codes. Only failures count: a valid code
+// is re-quoted every time the bag changes.
+export const couponApplyLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 15,
+  skipSuccessfulRequests: true,
+  keyGenerator: (req: Request) => ipKeyGenerator(req.ip ?? ""),
+  message: { error: "Too many coupon attempts. Please wait 10 minutes." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
 // Orders (each one reserves stock and calls ICICI) and payment retries.
 export const orderLimiter = ipLimiter(10 * 60 * 1000, 20, "Too many orders. Please wait a few minutes.");

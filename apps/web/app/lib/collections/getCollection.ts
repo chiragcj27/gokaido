@@ -17,6 +17,7 @@ interface ApiCollection {
     icon: string | null;
     total: number;
     products: {
+      id: string;
       slug: string;
       name: string;
       image: string;
@@ -65,6 +66,7 @@ export const getCollection = cache(async (categorySlug: string): Promise<Collect
       href: `/collections/${category.slug}/${s.slug}`,
       products: s.products.map((p) => ({
         key: p.slug,
+        id: p.id,
         imageSrc: p.image,
         title: p.name,
         subtitle: s.name,

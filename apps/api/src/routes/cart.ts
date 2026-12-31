@@ -7,6 +7,7 @@ import {
   clearCart,
   mergeGuestCart,
   applyCoupon,
+  quoteCoupon,
   removeCoupon,
   syncCart,
   getSavedCart,
@@ -26,6 +27,7 @@ router.patch("/items/:productId/:variantSku", updateItemQuantity);
 router.delete("/items/:productId/:variantSku", removeItem);
 router.delete("/", clearCart);
 router.post("/merge", requireAuth, mergeGuestCart);
+router.post("/coupon/quote", couponApplyLimiter, quoteCoupon);
 router.post("/coupon", couponApplyLimiter, applyCoupon);
 router.delete("/coupon", removeCoupon);
 

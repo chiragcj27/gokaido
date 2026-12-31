@@ -6,6 +6,7 @@ const PRODUCTS_PER_SUBCATEGORY = 24;
 const FALLBACK_HEX = "#888888";
 
 type AggProduct = {
+  _id: unknown;
   name: string;
   slug: string;
   cardImage: string;
@@ -86,6 +87,7 @@ export async function getCollection(req: Request, res: Response): Promise<void> 
             if (!seen.has(key)) seen.set(key, { name: v.color, hex: known?.hex ?? FALLBACK_HEX });
           }
           return {
+            id: String(p._id),
             slug: p.slug,
             name: p.name,
             image: p.cardImage,

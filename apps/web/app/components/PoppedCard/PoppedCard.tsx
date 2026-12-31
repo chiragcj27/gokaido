@@ -3,6 +3,7 @@
 import { useState, type MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import WishlistHeart from "../WishlistHeart/WishlistHeart";
 
 export type PoppedCardVariant = "subcategory" | "product";
 
@@ -34,7 +35,10 @@ export interface PoppedCardProps {
   colors?: PoppedCardColor[];
   defaultColorIndex?: number;
   onColorSelect?: (color: PoppedCardColor, index: number) => void;
-  onAddToCart?: () => void;
+  /** Called with the swatch currently selected on the card, if it has any. */
+  onAddToCart?: (color?: PoppedCardColor) => void;
+  /** Product `_id`: shows the wishlist heart on the photo. */
+  wishlistId?: string;
 }
 
 export default function PoppedCard({
@@ -54,6 +58,7 @@ export default function PoppedCard({
   defaultColorIndex = 0,
   onColorSelect,
   onAddToCart,
+  wishlistId,
 }: PoppedCardProps) {
   const [colorIndex, setColorIndex] = useState(defaultColorIndex);
 
@@ -78,6 +83,13 @@ export default function PoppedCard({
           className="object-cover object-center"
           unoptimized={imageSrc.endsWith(".svg")}
         />
+        {wishlistId && (
+          <WishlistHeart
+            productId={wishlistId}
+            name={title ?? imageAlt}
+            className="absolute top-2 right-2 h-9 w-9 rounded-full bg-ink/55"
+          />
+        )}
       </div>
 
       <div
@@ -169,7 +181,7 @@ export default function PoppedCard({
                 type="button"
                 onClick={(event) => {
                   event.preventDefault();
-                  onAddToCart();
+                  onAddToCart(colors?.[colorIndex]);
                 }}
                 // Full card width: the negative margins cancel the body's horizontal padding so the
                 // button runs edge to edge; square corners per design.

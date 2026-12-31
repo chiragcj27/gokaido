@@ -4,7 +4,7 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 
 ## Foundation
 
-- [x] `packages/database` — Mongoose models: User, Product, Order, Cart, Address, Review, Coupon, RewardTransaction, Referral, Notification, CampaignBlast, BlogPost, plus Category, Subcategory, Color, Asset, HomepageSettings, Reel, Store, FranchiseEnquiry. (CampaignBlast, BlogPost are schema-only — no API uses them yet; Notification is the MSG91 send log)
+- [x] `packages/database` — Mongoose models: User, Product, Order, Cart, Address, Review, Coupon, RewardTransaction, Referral, Notification, CampaignBlast, BlogPost, plus Category, Subcategory, Color, Asset, HomepageSettings, Reel, Store, FranchiseEnquiry. (CampaignBlast is schema-only — no API uses it yet; Notification is the MSG91 send log)
 
 ## Phase 1 — Go Live
 
@@ -20,18 +20,19 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 - [x] Persistent cart — localStorage bag (`lib/cartStore.tsx`), mirrored into the server `Cart` at "Place Order" (`lib/checkout/placeOrder.ts`, guests via `X-Guest-Id`)
 - [ ] Recently viewed — backend + frontend
 - [x] Wishlist — backend + account Wishlist tab (list/remove)
-- [ ] Wishlist heart on product cards — `PoppedCard` has the toggle UI but `onToggleWishlist` isn't wired to the API anywhere
+- [x] Wishlist heart on product cards — `WishlistHeart` + `lib/wishlistStore.tsx` on every card (guests log in first, then it's saved). No heart on the product page itself yet
 - [ ] "Continue where you left off" — frontend
 
 ### 3. Homepage — `apps/web/app/page.tsx`
 - [x] Hero banner — video/showcase from admin homepage settings (local files as fallback)
-- [x] Featured categories — "Unify Your Kits" ring built, **still dummy data** (`DUMMY_KIT_CATEGORIES`)
-- [ ] New arrivals / bestsellers — Bestsellers row + `/best-sellers` page built and admin can flag bestsellers (`apps/admin/.../bestsellers`), but both pages still render `DUMMY_BESTSELLERS` instead of `GET /api/products?bestseller=true`. No new-arrivals row yet
+- [x] Featured categories — "Unify Your Kits" ring, from `GET /api/categories`
+- [x] Bestsellers — homepage row + `/best-sellers`, from `GET /api/products?bestseller=true` (flagged in admin)
+- [ ] New arrivals row
 - [ ] About section — `/about-us` page built, copy/images are placeholders (see `DUMMY_DATA.md`)
 - [x] Gallery — Reel showcase, admin-managed (`Reel` model + admin Reels page)
 - [x] Testimonials — `CustomerReviews` section
 - [x] Store locator — admin-managed (`Store` model + admin Stores page)
-- [ ] Floating WhatsApp button
+- [x] Floating WhatsApp button — number + message in Admin → Homepage (placeholder number until set)
 - [ ] App download links + "Beyond the Medal" CTA — built, links are `#` pending client
 
 ### 4. Product Pages — `/products/{slug}` and `/products/{slug}/{colorSlug}`, API-backed (`lib/pdp/`)
@@ -40,7 +41,7 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 - [x] Image gallery — `ProductGallery`
 - [ ] Image zoom — not implemented in `ProductGallery`
 - [x] Size/colour selector — colour switches the URL, size is `?size=` applied client-side
-- [x] Reviews/ratings display — reviews + rating histogram fetched from the API. "Talked about", review photos and down-votes not collected
+- [x] Reviews/ratings display — reviews + rating histogram fetched from the API. "Talked about" and down-votes not collected
 - [x] JSON-LD structured data — `Product` + offer-per-SKU in `ProductPageClient.tsx`
 - [x] Open Graph / Twitter card metadata per product
 - [x] Size guide modal (per-subcategory `sizeGuide`, store default as fallback) + before/after slider (placeholder images)
@@ -54,7 +55,7 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 - [x] Search + filters (category/subcategory/size/colour/price/sport) + sort + pagination — backend; hybrid keyword + semantic, see "Product Search" in CLAUDE.md
 - [x] Search results page + search modal — `/search` is API-backed (dummy results only while the catalogue is empty / API down)
 - [x] Collection pages — `/collections/[category]`, API-backed (`lib/collections/getCollection.ts`)
-- [ ] Navbar category menu from the API — currently a fixed list pointing at the sample `/collections` page
+- [x] Navbar category menu from the API — `getCategories()`
 - [x] Search suggestions/autocomplete — `GET /api/products/suggest`, shown in the search modal as you type (trending chips still admin-managed)
 - [x] Recent searches — per-device (localStorage `gokaido:recent-searches`, last 5, `lib/search/recentSearches.ts`); recorded by the modal and by `/search` itself (shared links, Back, "Search without filters"), per-item remove + clear all. Not synced to the account across devices
 - [x] AI natural language search — OpenAI embeddings (`text-embedding-3-small`) + `gpt-4.1-nano` query parsing into filters; EN/HI/MR/TA queries; inferred-filter chips + "closest matches" notice on `/search`
@@ -62,22 +63,23 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 
 ### 6. Cart & Checkout
 - [x] Persistent cart, guest + user, merge on login — backend
-- [x] Cart page — `/cart`. Save-for-later and discount code inputs only `console.log`; "You May Also Like" is dummy
+- [x] Cart page — `/cart`. "Save for Later" moves the line to the wishlist (size/colour not kept)
 - [x] One-page checkout — `/checkout` with Customer info → Review → Payment steps
 - [x] Progress indicator — `CheckoutStepper`
 - [x] Reward points redemption — gifts only (₹0 lines paid in points, `gifts` on `POST /api/orders`), per the client's rewards doc; atomic/race-tested. Checkout review step has the gift picker — see "Reward Points" in CLAUDE.md
 - [x] Promo/coupon codes — backend (admin CRUD + cart apply/remove, all limits enforced)
-- [ ] Coupon entry in cart/checkout UI — not wired to the cart coupon API
+- [x] Coupon entry in the cart — live discount in cart and checkout totals, re-checked when the bag changes and again when the order is placed (client confirmed coupons stay, Dec 2026)
+- [ ] Delivery estimate on the PDP is made up (`DUMMY_DELIVERY_DAYS` + fixed desktop dates) — needs a courier API, or neutral copy
 - [x] Multiple saved addresses — backend + account Addresses tab
 - [x] Saved-address picker in checkout — logged-in customers pick a saved address (default preselected) or type a new one and optionally save it; order is placed by `addressId`
 - [x] Payment integration — **ICICI Bank PG, not Razorpay**. Standard/redirect flow, secureHash verified live against UAT. See "Payment Gateway" in CLAUDE.md
 - [x] Order creation from cart — atomic stock reservation (race-tested), guest + authenticated checkout, coupon consumption on payment success
 - [x] Payment return pages — `/orders/{orderNumber}?status=…` (clears bag on success) + `/checkout/failed`
 - [x] Retry payment for a failed order — `POST /api/orders/:id/retry-payment`
-- [ ] Drop / repurpose the UPI/Card/NB choice + UPI ID field in `PaymentStep` — not sent anywhere; ICICI's hosted page picks the method
+- [x] Payment method choice removed from checkout — ICICI's hosted page picks the method
 - [ ] Invoice generation/download
 - [ ] Success sound on payment return
-- [ ] Card "add to cart" on listings (`Bestsellers`, `CollectionScroll`) — only `console.log`s; needs a size picker or link to PDP
+- [x] Card "add to cart" on listings — opens a colour + size picker (`components/QuickAdd/`), also used by the account Wishlist tab. No Figma frame yet
 
 ### 7. User Account — `/account` (OTP login/signup for guests, tabbed dashboard once signed in)
 - [x] OTP login (SMS via MSG91) — backend + `LoginSignup` UI. Admin portal uses email+password instead
@@ -102,13 +104,14 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 - [x] Admin moderation (approve/reject) — `GET/PATCH /api/admin/reviews`; `Product.avgRating`/`reviewCount` recomputed on every change
 - [x] Admin can add a review manually — `POST /api/admin/reviews` (partial unique index on `order`)
 - [x] Review moderation UI in `apps/admin`
-- [ ] Review submission UI on the storefront — no "write a review" form for delivered orders yet
+- [x] Review submission UI — `/products/{slug}/review`, linked from the PDP and delivered orders
 
 ### 9. CRM & Notifications
 - [x] SMS OTP — backend
 - [x] SMS order status — backend (MSG91 Flow; needs DLT templates + env IDs to go live)
 - [x] WhatsApp order updates — backend (Meta Cloud API; needs Meta-approved templates + env names)
 - [x] Email: order confirmation/status — backend (MSG91 email templates)
+- [ ] Client-approved messages not built yet: payment failed, new-order alert to the team (recipients pending), review request, points expiring, out for delivery
 - [ ] Email: registration (no email collected at signup) and invoice (blocked on invoice generation)
 - [x] Abandoned cart recovery (WhatsApp, 1hr after) — code done, opt-in only. To go live: real number + permanent token + app secret in env, webhook configured, Marketing template approved
 
@@ -133,10 +136,10 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 - [x] Product bulk upload via Excel — `POST /api/products/bulk` + template download, wired into the Products page
 - [x] Google Shopping feed export — `GET /api/feeds/google-shopping.xml`. `google_product_category` mapping still coarse (`apps/api/src/utils/googleCategory.ts`)
 - [ ] CRM campaign management — backend + UI (`CampaignBlast` model exists, no API)
-- [ ] Blog/content management — backend + UI (`BlogPost` model exists, no API)
+- [x] Blog/content management — admin Blog pages + `/api/blog-posts`
 - [ ] Popup/banner management
 - [ ] Flash sale timers
-- [ ] FAQ management — needed to replace store-wide default FAQs on the PDP
+- [x] Store-wide FAQs — Admin → Homepage (per-product FAQs tracked under Product Pages)
 
 ### 12. Performance & Security
 - [ ] Core Web Vitals pass (<3s load)
@@ -153,7 +156,7 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 - [ ] Open Graph + Twitter Cards site-wide — done on the PDP only
 - [ ] Referral program UTM tracking
 - [ ] Flash sale banners
-- [ ] Blog section — frontend
+- [x] Blog section — `/blogs` + `/blogs/{slug}`
 - [ ] GA4 e-commerce events
 - [ ] Meta Pixel
 - [ ] Google Tag Manager

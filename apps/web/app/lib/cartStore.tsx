@@ -6,6 +6,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 const STORAGE_KEY = "gokaido:cart";
+/** The discount code on the bag (lib/coupon.ts); dropped with the bag once an order is paid. */
+export const COUPON_STORAGE_KEY = "gokaido:coupon";
 
 export const FREE_SHIPPING_THRESHOLD = 5000;
 
@@ -106,6 +108,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     // hydration effect above, which would otherwise reload the old items.
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(COUPON_STORAGE_KEY);
     } catch {
       // localStorage unavailable — nothing persisted to clear
     }
