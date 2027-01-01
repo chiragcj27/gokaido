@@ -89,6 +89,22 @@ export const getBestsellers = cache(async (limit: number, page = 1): Promise<Pro
   return fallbackPage(limit, "dummy-bestseller");
 });
 
+/**
+ * Products flagged as new arrivals in admin. With none flagged it's the newest products instead
+ * (one page of them, so the list doesn't turn into the whole catalogue), then placeholders.
+ */
+export const getNewArrivals = cache(async (limit: number, page = 1): Promise<ProductPage> => {
+  try {
+    const flagged = await listProductCards({ newArrival: "true", sort: "newest" }, page, limit);
+    if (flagged.total > 0) return { ...flagged, page };
+    const newest = await listProductCards({ sort: "newest" }, 1, limit);
+    if (newest.products.length > 0) return { ...newest, page: 1, totalPages: 1 };
+  } catch {
+    // fall through to placeholders
+  }
+  return fallbackPage(limit, "dummy-new-arrival");
+});
+
 /** Whether the catalogue has any active product at all — distinguishes "no match" from "no data yet". */
 export const hasAnyProducts = cache(async (): Promise<boolean> => {
   try {

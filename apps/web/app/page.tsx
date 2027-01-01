@@ -1,6 +1,8 @@
+import Link from "next/link";
 import Hero from "./components/Hero/Hero";
 import UnifyKits from "./components/UnifyKits/UnifyKits";
 import Bestsellers from "./components/Bestsellers/Bestsellers";
+import RecentlyViewed from "./components/RecentlyViewed/RecentlyViewed";
 import PresenceMap from "./components/PresenceMap/PresenceMap";
 import AppDownload from "./components/AppDownload/AppDownload";
 import StoreLocator from "./components/StoreLocator/StoreLocator";
@@ -9,18 +11,19 @@ import BeyondTheMedal from "./components/BeyondTheMedal/BeyondTheMedal";
 import { getStores } from "./lib/stores";
 import { DUMMY_REELS, getReels } from "./lib/reels";
 import { getHomepageSettings } from "./lib/homepage";
-import { getBestsellers, getCategories } from "./lib/catalog";
+import { getBestsellers, getCategories, getNewArrivals } from "./lib/catalog";
 import { CATEGORY_PLACEHOLDER_IMAGE } from "./lib/fallbacks";
 
 export default async function Home() {
   // Every source below falls back to placeholder data (lib/fallbacks.ts) when the API is down or
   // has nothing yet, so the page never renders an empty section.
-  const [settings, stores, reels, categories, bestsellers] = await Promise.all([
+  const [settings, stores, reels, categories, bestsellers, newArrivals] = await Promise.all([
     getHomepageSettings(),
     getStores(),
     getReels(),
     getCategories(),
     getBestsellers(4),
+    getNewArrivals(4),
   ]);
 
   return (
@@ -53,7 +56,21 @@ export default async function Home() {
           />
         </div>
       </Hero>
-      <Bestsellers products={bestsellers.products} mobileTitle="Meet What’s New" shopAllHref="/best-sellers" />
+      <Bestsellers products={bestsellers.products} shopAllHref="/best-sellers" />
+      {/* Returning visitors only: nothing is rendered until this device has viewed a product. */}
+      <RecentlyViewed variant="home" />
+      <Bestsellers
+        title="New Arrivals"
+        // Phones have their own "Shop All" beside the heading.
+        subtitle={
+          <Link href="/new-arrivals" className="underline underline-offset-4 hover:text-paper max-md:hidden">
+            Shop All
+          </Link>
+        }
+        products={newArrivals.products}
+        mobileTitle="Meet What’s New"
+        shopAllHref="/new-arrivals"
+      />
       <PresenceMap />
       {/* Links are set in admin → Homepage; "#" until they're filled in. */}
       <AppDownload playStoreUrl={settings.playStoreUrl ?? "#"} appStoreUrl={settings.appStoreUrl ?? "#"} />

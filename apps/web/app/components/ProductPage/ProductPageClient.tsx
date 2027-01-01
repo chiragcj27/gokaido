@@ -8,8 +8,10 @@ import ProductInfo from "../ProductInfo/ProductInfo";
 import SizeGuide from "../SizeGuide/SizeGuide";
 import BuildYourKit from "../BuildYourKit/BuildYourKit";
 import CustomerReviews from "../CustomerReviews/CustomerReviews";
+import RecentlyViewed from "../RecentlyViewed/RecentlyViewed";
 import RelatedProducts from "../RelatedProducts/RelatedProducts";
 import Faq from "../Faq/Faq";
+import { addRecentlyViewed } from "../../lib/recentlyViewed";
 import { useCart } from "../../lib/cartStore";
 import { DEFAULT_SIZE_GUIDE } from "../../lib/pdp/defaults";
 import type { PdpProduct } from "../../lib/pdp/types";
@@ -46,6 +48,11 @@ export default function ProductPageClient({
     const requested = new URLSearchParams(window.location.search).get("size");
     if (requested && product.sizes.includes(requested)) setSize(requested);
   }, [product.sizes]);
+
+  // Real products only (the sample product has no id).
+  useEffect(() => {
+    if (product.id) addRecentlyViewed(product.slug);
+  }, [product.id, product.slug]);
 
   const activeVariant = useMemo(
     () => product.variants.find((v) => v.colorSlug === currentColorSlug && v.size === size),
@@ -186,6 +193,7 @@ export default function ProductPageClient({
           sizeGuide={sizeGuide}
           availableSizes={availableSizes}
           onAddToBag={handleAddToBag}
+          shareUrl={`${SITE_URL}${buildUrl(currentColorSlug, size)}`}
         />
 
         {(product.protectionStats.length > 0 ||
@@ -204,6 +212,7 @@ export default function ProductPageClient({
           writeReviewHref={product.id ? `${basePath}/${product.slug}/review` : undefined}
         />
         {product.relatedProducts.length > 0 && <RelatedProducts products={product.relatedProducts} />}
+        <RecentlyViewed excludeSlug={product.slug} />
       </div>
       {/* Outside the max-width container: the FAQ section runs full width with its own padding. */}
       <Faq faqs={product.faqs} />

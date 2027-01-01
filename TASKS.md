@@ -18,16 +18,16 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 ### 2. Customer Journey
 - [x] Guest browsing (no login wall) — homepage, collections, PDP, search, cart and guest checkout all work signed-out
 - [x] Persistent cart — localStorage bag (`lib/cartStore.tsx`), mirrored into the server `Cart` at "Place Order" (`lib/checkout/placeOrder.ts`, guests via `X-Guest-Id`)
-- [ ] Recently viewed — backend + frontend
+- [x] Recently viewed — per device (`lib/recentlyViewed.ts`, last 12), row on the product page; not synced to the account
 - [x] Wishlist — backend + account Wishlist tab (list/remove)
 - [x] Wishlist heart on product cards — `WishlistHeart` + `lib/wishlistStore.tsx` on every card (guests log in first, then it's saved). No heart on the product page itself yet
-- [ ] "Continue where you left off" — frontend
+- [x] "Continue where you left off" — homepage row of recently viewed products, with a "Go to Bag" link when the bag has items
 
 ### 3. Homepage — `apps/web/app/page.tsx`
 - [x] Hero banner — video/showcase from admin homepage settings (local files as fallback)
 - [x] Featured categories — "Unify Your Kits" ring, from `GET /api/categories`
 - [x] Bestsellers — homepage row + `/best-sellers`, from `GET /api/products?bestseller=true` (flagged in admin)
-- [ ] New arrivals row
+- [x] New arrivals row + `/new-arrivals` — products flagged in admin, the newest ones until some are
 - [ ] About section — `/about-us` page built, copy/images are placeholders (see `DUMMY_DATA.md`)
 - [x] Gallery — Reel showcase, admin-managed (`Reel` model + admin Reels page)
 - [x] Testimonials — `CustomerReviews` section
@@ -39,14 +39,14 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 - [x] SEO slug URLs — routing per "Product URLs, Variants & Google Shopping Feed" in CLAUDE.md
 - [x] Region-based pricing — backend. **Not applied on the storefront** (base price is cached and rendered)
 - [x] Image gallery — `ProductGallery`
-- [ ] Image zoom — not implemented in `ProductGallery`
+- [x] Image zoom — full-screen view (`ProductGallery/ImageZoom.tsx`)
 - [x] Size/colour selector — colour switches the URL, size is `?size=` applied client-side
 - [x] Reviews/ratings display — reviews + rating histogram fetched from the API. "Talked about" and down-votes not collected
 - [x] JSON-LD structured data — `Product` + offer-per-SKU in `ProductPageClient.tsx`
 - [x] Open Graph / Twitter card metadata per product
 - [x] Size guide modal (per-subcategory `sizeGuide`, store default as fallback) + before/after slider (placeholder images)
 - [x] Related products + Build Your Kit
-- [ ] WhatsApp share button
+- [x] WhatsApp share button
 - [x] MRP / strike-through price — optional `variant.mrp` (admin form + bulk upload)
 - [ ] Per-product FAQs — currently store-wide defaults; needs an FAQ model/admin editor
 - [ ] Delete `/sample-product/**` + `lib/dummyProduct.ts` once the dynamic PDP is signed off
@@ -78,7 +78,7 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 - [x] Retry payment for a failed order — `POST /api/orders/:id/retry-payment`
 - [x] Payment method choice removed from checkout — ICICI's hosted page picks the method
 - [ ] Invoice generation/download
-- [ ] Success sound on payment return
+- [x] Success sound on payment return — browsers may hold it until the first tap
 - [x] Card "add to cart" on listings — opens a colour + size picker (`components/QuickAdd/`), also used by the account Wishlist tab. No Figma frame yet
 
 ### 7. User Account — `/account` (OTP login/signup for guests, tabbed dashboard once signed in)
@@ -151,7 +151,7 @@ Tracks Phase 1 (must-have) and Phase 2 (post-launch) scope from `CLAUDE.md`. Che
 
 ## Phase 2 — Post Launch
 
-- [ ] SEO (sitemap.xml, robots.txt) — per-page `metadata` already exists on most storefront routes
+- [x] SEO (sitemap.xml, robots.txt) — per-page `metadata` already exists on most storefront routes
 - [x] Google Shopping Feed — done in Phase 1
 - [ ] Open Graph + Twitter Cards site-wide — done on the PDP only
 - [ ] Referral program UTM tracking

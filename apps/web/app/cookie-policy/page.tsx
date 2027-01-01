@@ -107,6 +107,12 @@ const sections: LegalSection[] = [
               "Until cleared",
             ],
             [
+              <code key="k">gokaido:recently-viewed</code>,
+              "Shows the Products You looked at recently. The list is kept only on Your device and is not linked to Your account.",
+              "Functional · local storage",
+              "Until cleared",
+            ],
+            [
               <code key="k">gokaido:hero-intro:…</code>,
               "Plays a product page's opening animation only once per visit.",
               "Functional · session storage",

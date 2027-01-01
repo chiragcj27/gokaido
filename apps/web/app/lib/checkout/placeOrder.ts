@@ -29,6 +29,8 @@ export interface PendingOrder {
   orderNumber: string;
   total: number;
   email: string;
+  /** The payment sound has played, so reloading the result page stays quiet. */
+  chimed?: boolean;
 }
 
 interface CreateOrderResponse {
@@ -199,5 +201,13 @@ export function readPendingOrder(orderNumber: string): PendingOrder | null {
     return pending?.orderNumber === orderNumber ? pending : null;
   } catch {
     return null;
+  }
+}
+
+export function markOrderChimed(order: PendingOrder): void {
+  try {
+    sessionStorage.setItem(PENDING_ORDER_KEY, JSON.stringify({ ...order, chimed: true }));
+  } catch {
+    // Storage blocked — a reload may play the sound again.
   }
 }

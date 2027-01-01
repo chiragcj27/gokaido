@@ -11,6 +11,7 @@ These are wired to the real source; the dummy only shows when the API is unreach
 | Where | Real source | Fallback shown when |
 |---|---|---|
 | Homepage Bestsellers row, `/best-sellers` (paginated), search modal "Bestsellers", cart "You May Also Like" | `getBestsellers()` → `GET /api/products?bestseller=true` (flag in admin → Bestsellers) | No product is flagged bestseller, or API down |
+| Homepage New Arrivals row, `/new-arrivals` (paginated) | `getNewArrivals()` → `GET /api/products?newArrival=true` (flag on the product in admin); the newest products while none are flagged | No products at all, or API down |
 | Navbar category menu, homepage "Unify Your Kits" ring | `getCategories()` → `GET /api/categories` (name, `image`, links to `/collections/{slug}`) | No active categories, or API down — dummies link to the sample `/collections` |
 | `/collections` | Redirects to the first category with products | Sample Karate page (`collections/page.tsx`) while no category has products |
 | `/search` | `GET /api/products?search=&sort=relevance` | Catalogue is empty or API down (`lib/search/dummySearch.ts`) — a real no-match on a populated catalogue shows "no results" |

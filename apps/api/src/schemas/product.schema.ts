@@ -33,6 +33,11 @@ export const productListQuerySchema = z.object({
   // false = take `search` literally: skip the LLM that infers filters like
   // "under 1500" from it (the storefront's "search without these filters").
   interpret: queryBoolean.optional(),
+  // Comma-separated product slugs (the storefront's "recently viewed").
+  slugs: z
+    .string()
+    .transform((v) => v.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 20))
+    .optional(),
   sort: sortSchema.default("newest"),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),

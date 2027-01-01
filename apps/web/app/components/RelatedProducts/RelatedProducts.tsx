@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef } from "react";
 import PoppedCard from "../PoppedCard/PoppedCard";
 import type { RelatedProduct } from "../../lib/dummyProduct";
@@ -7,13 +8,19 @@ import type { RelatedProduct } from "../../lib/dummyProduct";
 export interface RelatedProductsProps {
   title?: string;
   products: RelatedProduct[];
+  /** The link beside the title. */
+  action?: { label: string; href: string };
 }
 
 function formatInr(amount: number) {
   return `₹${amount.toLocaleString("en-IN")}`;
 }
 
-export default function RelatedProducts({ title = "You Might Also Like", products }: RelatedProductsProps) {
+export default function RelatedProducts({
+  title = "You Might Also Like",
+  products,
+  action = { label: "Shop All", href: "/collections" },
+}: RelatedProductsProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scrollBy = (direction: 1 | -1) => {
@@ -25,9 +32,9 @@ export default function RelatedProducts({ title = "You Might Also Like", product
       <div className="flex items-center justify-between gap-4">
         <h2 className="m-0 font-heading text-2xl font-bold text-paper max-lg:text-xl max-lg:font-semibold">{title}</h2>
         <div className="flex items-center gap-4">
-          <a href="/collections" className="font-sans text-sm text-paper/60 hover:text-paper max-lg:font-heading max-lg:font-semibold max-lg:text-paper max-lg:underline max-lg:underline-offset-4">
-            Shop All
-          </a>
+          <Link href={action.href} className="shrink-0 font-sans text-sm text-paper/60 hover:text-paper max-lg:font-heading max-lg:font-semibold max-lg:text-paper max-lg:underline max-lg:underline-offset-4">
+            {action.label}
+          </Link>
           <div className="hidden gap-2 sm:flex">
             <button
               type="button"

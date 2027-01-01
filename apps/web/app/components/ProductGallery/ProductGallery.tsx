@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import ImageZoom from "./ImageZoom";
 import type { ProductColorOption } from "../../lib/dummyProduct";
 
 const HERO_INTRO_STORAGE_PREFIX = "gokaido:hero-intro:";
@@ -28,6 +29,9 @@ export default function ProductGallery({
   const leftImage = activeColor.images[isFirstImage ? 0 : activeIndex - 1] ?? activeColor.images[0];
   const rightImage = isFirstImage ? null : (activeColor.images[activeIndex] ?? null);
 
+  /** Photo open in the full-screen view; null = closed. */
+  const [zoomIndex, setZoomIndex] = useState<number | null>(null);
+
   const [playHeroIntro, setPlayHeroIntro] = useState(false);
   useEffect(() => {
     const storageKey = `${HERO_INTRO_STORAGE_PREFIX}${productName}`;
@@ -52,7 +56,7 @@ export default function ProductGallery({
 
   return (
     <>
-      <MobileCarousel key={activeColor.slug} productName={productName} color={activeColor} overlay={overlay} />
+      <MobileCarousel key={activeColor.slug} productName={productName} color={activeColor} overlay={overlay} onZoom={setZoomIndex} />
       <div className="relative hidden aspect-1602/693 w-full overflow-hidden bg-panel lg:block">
         {/* Gallery photos are ordinary full-bleed shots (not transparent cut-outs), so each pane
             fills with object-cover: the first image spans the whole frame, and once split into
@@ -75,6 +79,7 @@ export default function ProductGallery({
                 className="object-cover object-center"
                 unoptimized={leftImage.endsWith(".svg")}
               />
+              <ZoomTrigger index={isFirstImage ? 0 : activeIndex - 1} onZoom={setZoomIndex} />
             </div>
           </div>
           <div
@@ -94,6 +99,7 @@ export default function ProductGallery({
                   className="object-cover object-center"
                   unoptimized={rightImage.endsWith(".svg")}
                 />
+                <ZoomTrigger index={activeIndex} onZoom={setZoomIndex} />
               </div>
             )}
           </div>
@@ -172,7 +178,28 @@ export default function ProductGallery({
           </div>
         </div>
       </div>
+      {zoomIndex !== null && (
+        <ImageZoom
+          images={activeColor.images}
+          alt={`${productName} — ${activeColor.name}`}
+          index={zoomIndex}
+          onIndexChange={setZoomIndex}
+          onClose={() => setZoomIndex(null)}
+        />
+      )}
     </>
+  );
+}
+
+// Covers a photo: clicking anywhere on it opens the full-screen view.
+function ZoomTrigger({ index, onZoom }: { index: number; onZoom: (index: number) => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onZoom(index)}
+      aria-label={`Zoom image ${index + 1}`}
+      className="absolute inset-0 cursor-zoom-in border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-paper"
+    />
   );
 }
 
@@ -182,10 +209,12 @@ function MobileCarousel({
   productName,
   color,
   overlay,
+  onZoom,
 }: {
   productName: string;
   color: ProductColorOption;
   overlay?: ReactNode;
+  onZoom: (index: number) => void;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [slide, setSlide] = useState(0);
@@ -219,6 +248,7 @@ function MobileCarousel({
               className="object-cover object-center"
               unoptimized={image.endsWith(".svg")}
             />
+            <ZoomTrigger index={index} onZoom={onZoom} />
           </div>
         ))}
       </div>

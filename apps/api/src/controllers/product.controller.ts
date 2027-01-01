@@ -44,6 +44,7 @@ function buildMatch(query: ListQuery, canSeeInactive: boolean) {
   else if (status === "inactive") match.isActive = false;
   // status === "all" -> no isActive filter
 
+  if (query.slugs) match.slug = { $in: query.slugs };
   if (query.sport) match.sport = query.sport;
   if (query.category) match.category = query.category;
   if (query.subcategory) match.subcategory = query.subcategory;
